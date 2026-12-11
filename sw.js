@@ -4,7 +4,7 @@
    - خط Cairo من Google Fonts: يتخزن بعد أول تحميل.
    - ماله علاقة ببياناتك: المهام في localStorage والملفات في IndexedDB ومش بيلمسهم.
    لو غيّرت الأيقونات أو الملفات الثابتة، غيّر رقم CACHE_VERSION. */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE = 'mozakarty-' + CACHE_VERSION;
 const CORE = [
   './',
@@ -15,10 +15,10 @@ const CORE = [
   './favicon-32.png',
   './favicon-16.png',
   './apple-touch-icon.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-192.png',
-  './icons/icon-maskable-512.png'
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png'
 ];
 
 self.addEventListener('install', function (event) {
