@@ -169,6 +169,9 @@
     html.theme-ready .filter-pill,
     html.theme-ready .modal-box,
     html.theme-ready .backup-reminder-bar,
+    html.theme-ready .install-banner,
+    html.theme-ready .install-banner-close,
+    html.theme-ready .install-banner-ios,
     html.theme-ready .today-tasks-card,
     html.theme-ready .today-task-row,
     html.theme-ready .subject-exam-bar,
@@ -258,7 +261,7 @@
     .pulse-highlight { animation: pulseOutline 0.7s ease 1; }
 
     @media (prefers-reduced-motion: reduce) {
-      .view, .pulse-highlight, .task-check-btn.just-checked svg, .date-picker-backdrop, .date-picker-dialog { animation: none !important; }
+      .view, .install-banner, .pulse-highlight, .task-check-btn.just-checked svg, .date-picker-backdrop, .date-picker-dialog { animation: none !important; }
       .pdf-spinner { animation: none !important; border-top-color: var(--primary); border-right-color: var(--primary); }
       *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
@@ -296,7 +299,8 @@
     .elective-btn:focus-visible,
     .type-choice-btn:focus-visible,
     .file-preview-box:focus-visible,
-    .pdf-viewer-scroll:focus-visible {
+    .pdf-viewer-scroll:focus-visible,
+    .install-banner-close:focus-visible {
       outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
@@ -504,6 +508,128 @@
     @media (max-width: 400px) {
       .settings-trigger .btn-label { display: none; }
       .settings-trigger { min-width: 46px; padding: 0 12px; }
+    }
+
+    /* Home Install Banner */
+    .install-banner {
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeIn 0.22s ease;
+    }
+    .install-banner-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px 12px;
+    }
+    .install-banner-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .install-banner-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+    .install-banner-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .install-banner-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .install-banner-sub {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+    .install-banner-close {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      flex-shrink: 0;
+    }
+    .install-banner-close:hover {
+      background: var(--surface-elevated);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .install-banner-close:active {
+      transform: scale(0.96);
+    }
+    .install-banner-btn {
+      grid-column: 1 / -1;
+      width: 100%;
+      min-height: 46px;
+    }
+    .install-banner-ios {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .install-banner-ios-text {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .install-banner-ios-warn {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      align-items: flex-start;
+    }
+    @media (min-width: 640px) {
+      .install-banner-row {
+        grid-template-columns: 1fr auto auto;
+      }
+      .install-banner-btn {
+        grid-column: 2;
+        grid-row: 1;
+        width: auto;
+        min-width: 184px;
+        flex-shrink: 0;
+      }
+      .install-banner-close {
+        grid-column: 3;
+        grid-row: 1;
+        align-self: center;
+      }
     }
 
     /* Overall Progress Ring Card */
@@ -2398,6 +2524,8 @@
         padding-inline-end: max(10px, env(safe-area-inset-right, 0px));
       }
       .card { padding: 14px; }
+      .install-banner { padding: 13px 14px; }
+      .install-banner-main { gap: 10px; }
       .home-greeting { font-size: 1.26rem; }
       .type-selector-group { gap: 6px; }
       .type-choice-btn { font-size: 0.84rem; }
@@ -2478,6 +2606,27 @@
           </p>
         </div>
       </header>
+
+      <div id="home-install-banner" class="card install-banner hidden" role="region" aria-labelledby="install-banner-title" aria-live="polite">
+        <div class="install-banner-row">
+          <div class="install-banner-main">
+            <img id="install-banner-logo" class="install-banner-logo" src="logo.png" alt="" width="44" height="44" aria-hidden="true" onerror="this.classList.add('hidden')">
+            <div class="install-banner-text">
+              <h2 id="install-banner-title" class="install-banner-title">ثبّت مذاكرتي على موبايلك</h2>
+              <p class="install-banner-sub">افتحه من الشاشة الرئيسية بسرعة، وبيشتغل من غير نت</p>
+            </div>
+          </div>
+          <button type="button" id="btn-home-install-app" class="btn btn-primary install-banner-btn hidden">ثبّت التطبيق عندك</button>
+          <button type="button" id="btn-dismiss-install-banner" class="install-banner-close" aria-label="إخفاء">×</button>
+        </div>
+        <div id="home-install-ios-box" class="install-banner-ios hidden">
+          <p class="install-banner-ios-text">اضغط زرار المشاركة ثم إضافة إلى الشاشة الرئيسية</p>
+          <div class="warning-notice install-banner-ios-warn" role="note">
+            <span id="home-install-warning-icon" class="warning-notice-icon" aria-hidden="true"></span>
+            <span>صدّر نسخة احتياطية قبل التثبيت لأن بيانات سفاري مش بتتنقل للتطبيق</span>
+          </div>
+        </div>
+      </div>
 
       <div id="backup-reminder" class="backup-reminder-bar hidden" role="status">
         <div class="backup-reminder-text">
@@ -2866,6 +3015,8 @@
       const THEME_STORAGE_KEY = 'thanwya_theme_v1';
       const LAST_BACKUP_STORAGE_KEY = 'thanwya_last_backup_v1';
       const PDF_OPEN_MODE_STORAGE_KEY = 'thanwya_pdf_open_mode_v1';
+      const INSTALL_BANNER_DISMISSED_STORAGE_KEY = 'thanwya_install_banner_dismissed_v1';
+      const INSTALL_BANNER_DISMISS_MS = 14 * 24 * 60 * 60 * 1000;
       const BACKUP_REMINDER_MS = 7 * 24 * 60 * 60 * 1000;
       const DB_NAME = 'thanwya_study_files_db';
       const DB_VERSION = 1;
@@ -3071,6 +3222,8 @@
       let pdfJsModulePromise = null;
       let deferredInstallPrompt = null;
       let appInstalledFlag = false;
+      let installPromptInFlight = false;
+      let installBannerSessionDismissed = false;
       let examDatePicker = null;
       let newTaskDuePicker = null;
       let activeDatePicker = null;
@@ -3218,6 +3371,7 @@
       function initStaticIcons() {
         setupLogoFallback($('welcome-logo'));
         setupLogoFallback($('home-logo'));
+        setupLogoFallback($('install-banner-logo'));
 
         $('settings-btn-icon').appendChild(createSvgIcon('settings', 19));
         $('back-subject-icon').appendChild(createSvgIcon('arrowRight', 19));
@@ -3229,6 +3383,7 @@
         $('subject-exam-icon').appendChild(createSvgIcon('calendar', 18));
         $('install-card-icon').appendChild(createSvgIcon('smartphone', 22));
         $('install-warning-icon').appendChild(createSvgIcon('alert', 17));
+        $('home-install-warning-icon').appendChild(createSvgIcon('alert', 16));
 
         $('welcome-icon-biology').appendChild(createSvgIcon('biology', 24));
         $('welcome-icon-math').appendChild(createSvgIcon('math', 24));
@@ -5316,6 +5471,7 @@
       }
 
       async function renderHome() {
+        updateInstallCardUI();
         await refreshFileCountsCache();
         const todayStr = getTodayDateStr();
         const greetingEl = $('home-greeting');
@@ -7055,36 +7211,127 @@
         return false;
       }
 
+      function isInstallBannerDismissed() {
+        if (installBannerSessionDismissed) return true;
+        try {
+          const raw = window.localStorage.getItem(INSTALL_BANNER_DISMISSED_STORAGE_KEY);
+          if (!raw || !raw.trim()) return false;
+          const ts = Number(raw);
+          if (!Number.isFinite(ts) || ts <= 0) return false;
+          const elapsed = Date.now() - ts;
+          if (elapsed < 0) return false;
+          return elapsed < INSTALL_BANNER_DISMISS_MS;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function dismissInstallBanner() {
+        try {
+          window.localStorage.setItem(INSTALL_BANNER_DISMISSED_STORAGE_KEY, String(Date.now()));
+          installBannerSessionDismissed = false;
+        } catch (err) {
+          installBannerSessionDismissed = true;
+        }
+        updateInstallCardUI();
+      }
+
+      function getInstallMode() {
+        if (appInstalledFlag || isRunningStandalone()) return 'installed';
+        if (deferredInstallPrompt) return 'prompt';
+        if (isIosDevice()) return 'ios';
+        return 'unsupported';
+      }
+
+      function updateHomeInstallBannerUI(mode) {
+        const banner = $('home-install-banner');
+        const homeInstallBtn = $('btn-home-install-app');
+        const homeIosBox = $('home-install-ios-box');
+        if (!banner || !homeInstallBtn || !homeIosBox) return;
+
+        const wasHidden = banner.classList.contains('hidden');
+        const prevScrollY = window.scrollY;
+        const prevScrollH = document.documentElement.scrollHeight;
+
+        if (mode === 'installed' || mode === 'unsupported' || isInstallBannerDismissed()) {
+          banner.classList.add('hidden');
+          homeInstallBtn.classList.add('hidden');
+          homeIosBox.classList.add('hidden');
+          return;
+        }
+
+        if (mode === 'prompt') {
+          banner.classList.remove('hidden');
+          homeInstallBtn.classList.remove('hidden');
+          homeIosBox.classList.add('hidden');
+        } else if (mode === 'ios') {
+          banner.classList.remove('hidden');
+          homeInstallBtn.classList.add('hidden');
+          homeIosBox.classList.remove('hidden');
+        }
+
+        if (wasHidden && !banner.classList.contains('hidden') && currentView === 'home' && prevScrollY > 20) {
+          const delta = document.documentElement.scrollHeight - prevScrollH;
+          if (delta > 0 && window.scrollY === prevScrollY) {
+            window.scrollBy(0, delta);
+          }
+        }
+      }
+
       function updateInstallCardUI() {
+        const mode = getInstallMode();
         const card = $('install-app-card');
         const installBtn = $('btn-install-app');
         const iosBox = $('install-ios-instructions');
-        if (!card || !installBtn || !iosBox) return;
 
-        if (appInstalledFlag || isRunningStandalone()) {
-          card.classList.add('hidden');
-          installBtn.classList.add('hidden');
-          iosBox.classList.add('hidden');
-          return;
+        if (card && installBtn && iosBox) {
+          if (mode === 'prompt') {
+            card.classList.remove('hidden');
+            installBtn.classList.remove('hidden');
+            iosBox.classList.add('hidden');
+          } else if (mode === 'ios') {
+            card.classList.remove('hidden');
+            installBtn.classList.add('hidden');
+            iosBox.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+            installBtn.classList.add('hidden');
+            iosBox.classList.add('hidden');
+          }
         }
 
-        if (deferredInstallPrompt) {
-          card.classList.remove('hidden');
-          installBtn.classList.remove('hidden');
-          iosBox.classList.add('hidden');
-          return;
-        }
+        updateHomeInstallBannerUI(mode);
+      }
 
-        if (isIosDevice()) {
-          card.classList.remove('hidden');
-          installBtn.classList.add('hidden');
-          iosBox.classList.remove('hidden');
-          return;
-        }
+      async function handleInstallPromptClick() {
+        if (!deferredInstallPrompt || installPromptInFlight) return;
+        const promptEvt = deferredInstallPrompt;
+        const settingsBtn = $('btn-install-app');
+        const homeBtn = $('btn-home-install-app');
 
-        card.classList.add('hidden');
-        installBtn.classList.add('hidden');
-        iosBox.classList.add('hidden');
+        installPromptInFlight = true;
+        if (settingsBtn) settingsBtn.disabled = true;
+        if (homeBtn) homeBtn.disabled = true;
+
+        try {
+          await promptEvt.prompt();
+          const choice = promptEvt.userChoice ? await promptEvt.userChoice : null;
+          deferredInstallPrompt = null;
+          if (choice && choice.outcome === 'accepted') {
+            const wasInstalled = appInstalledFlag;
+            appInstalledFlag = true;
+            if (!wasInstalled) {
+              showToast('تم تثبيت مذاكرتي على جهازك ✅', 'success');
+            }
+          }
+        } catch (err) {
+          deferredInstallPrompt = null;
+        } finally {
+          installPromptInFlight = false;
+          if (settingsBtn) settingsBtn.disabled = false;
+          if (homeBtn) homeBtn.disabled = false;
+          updateInstallCardUI();
+        }
       }
 
       function initInstallPrompt() {
@@ -7097,10 +7344,13 @@
         });
 
         window.addEventListener('appinstalled', function () {
+          const wasInstalled = appInstalledFlag;
           deferredInstallPrompt = null;
           appInstalledFlag = true;
           updateInstallCardUI();
-          showToast('تم تثبيت مذاكرتي على جهازك ✅', 'success');
+          if (!wasInstalled) {
+            showToast('تم تثبيت مذاكرتي على جهازك ✅', 'success');
+          }
         });
 
         if (window.matchMedia) {
@@ -7113,22 +7363,24 @@
 
         const installBtn = $('btn-install-app');
         if (installBtn) {
-          installBtn.addEventListener('click', async function () {
-            if (!deferredInstallPrompt) return;
-            const promptEvt = deferredInstallPrompt;
-            installBtn.disabled = true;
-            try {
-              await promptEvt.prompt();
-              const choice = promptEvt.userChoice ? await promptEvt.userChoice : null;
-              deferredInstallPrompt = null;
-              if (choice && choice.outcome === 'accepted') {
-                appInstalledFlag = true;
+          installBtn.addEventListener('click', handleInstallPromptClick);
+        }
+
+        const homeInstallBtn = $('btn-home-install-app');
+        if (homeInstallBtn) {
+          homeInstallBtn.addEventListener('click', handleInstallPromptClick);
+        }
+
+        const dismissBtn = $('btn-dismiss-install-banner');
+        if (dismissBtn) {
+          dismissBtn.addEventListener('click', function (e) {
+            const wasKeyboard = e.detail === 0 && document.activeElement === dismissBtn;
+            dismissInstallBanner();
+            if (wasKeyboard) {
+              const fallbackFocus = $('btn-open-settings') || $('btn-theme-toggle');
+              if (fallbackFocus && !fallbackFocus.classList.contains('hidden')) {
+                try { fallbackFocus.focus({ preventScroll: true }); } catch (err) { fallbackFocus.focus(); }
               }
-            } catch (err) {
-              deferredInstallPrompt = null;
-            } finally {
-              installBtn.disabled = false;
-              updateInstallCardUI();
             }
           });
         }
