@@ -8,7 +8,7 @@ Pick your track, then keep a checklist of **lessons, reviews, exams and homework
 - **Works offline** after the first visit, and can be **installed like an app** (PWA).
 - **Arabic (Egyptian colloquial), right-to-left, mobile-first.**
 
-> This document describes the code as it stands in the repository (last reviewed against commit `7e6eea4`, 13 Dec 2026).
+> This document describes the code as it stands in the repository.
 > It is documentation only: this file is not loaded by the app and has no effect on the site, the code, the service worker or the saved data.
 
 ---
@@ -43,7 +43,7 @@ Pick your track, then keep a checklist of **lessons, reviews, exams and homework
 
 | Topic | Details |
 |---|---|
-| What it is | A single-page study tracker: tasks per subject, progress, exam countdowns, file attachments |
+| What it is | A single-page study tracker: tasks per subject, auto reviews, weekly schedule, progress, exam countdowns, file attachments |
 | Audience | Egyptian Thanaweya Amma students (science track: "علمي علوم" or "علمي رياضة") |
 | Language / direction | Arabic (Egyptian colloquial), `lang="ar"`, `dir="rtl"` |
 | Tech | Plain HTML + CSS + JavaScript in one file (`index.html`). No framework, no build step, no backend |
@@ -62,13 +62,13 @@ All files live in the repository root (flat, no sub-folders). Keep the file name
 
 | File | Size (approx.) | Purpose |
 |---|---|---|
-| `index.html` | ~290 KB | The entire app: markup, styles and scripts (about 7,200 lines) |
+| `index.html` | ~330 KB | The entire app: markup, styles and scripts (about 8,500 lines) |
 | `sw.js` | ~3 KB | Service worker: offline support and caching |
 | `manifest.webmanifest` | <1 KB | PWA manifest: app name, colours, icons, display mode |
 | `pdf.min.js` | ~540 KB | PDF.js 6.5.438 core (legacy build, ES module). Loaded on demand |
 | `pdf.worker.min.js` | ~1.3 MB | PDF.js worker. Loaded on demand |
 | `pdfjs-LICENSE.txt` | 10 KB | Apache-2.0 licence for PDF.js |
-| `logo.png` | ~64 KB | App logo (transparent corners) shown in the header and welcome screen |
+| `logo.png` | ~64 KB | App logo (transparent corners) shown in the header, install banner and welcome screen |
 | `favicon.ico`, `favicon-16.png`, `favicon-32.png` | small | Browser tab icons |
 | `apple-touch-icon.png` | ~18 KB | iPhone/iPad home-screen icon (180×180, full-bleed) |
 | `icon-192.png`, `icon-512.png` | 39 KB / 208 KB | Standard PWA icons |
@@ -110,10 +110,14 @@ From top to bottom:
    - **Settings** button.
    - Greeting "أهلًا يا *[name]*" with a waving-hand icon, and the line "ركّز على اللي ناقصك وعلّم ✓ على اللي تخلصه".
 
-2. **Backup reminder bar** (appears only when due, see [section 8.4](#84-weekly-backup-reminder))
+2. **Install banner** (appears below the header only when installing is relevant and not dismissed, see [section 10.3](#103-the-install-card))
+   - Shows the app icon, title "ثبّت مذاكرتي على موبايلك" and a **"ثبّت التطبيق عندك"** button (on supported browsers like Android Chrome), or Safari add-to-home-screen instructions and backup warning on iPhone/iPad.
+   - A small **×** button hides the banner for **14 days**.
+
+3. **Backup reminder bar** (appears only when due, see [section 8.4](#84-weekly-backup-reminder))
    - Text "عدّى أسبوع من آخر نسخة احتياطية" and a **"تصدير نسخة"** button that jumps to the backup card in Settings (scrolls to it, highlights it and focuses the export button).
 
-3. **Overall progress card**
+4. **Overall progress card**
    - A **progress ring** with the overall percentage and the caption "الإنجاز". At 0% the ring shows a tiny start dot instead of staying completely grey.
    - Heading "التقدم العام في الـ 5 مواد".
    - Three counters: **إجمالي المهام** (total tasks), **المخلّص** (done), **المتبقي** (remaining).
@@ -128,16 +132,21 @@ From top to bottom:
      | 80–99% | قربت تخلص 🔥 |
      | 100% | عاش! خلّصت كل المهام المسجلة 🏆 |
 
-   - Only the 5 **active** subjects are counted (see [section 3.6](#36-settings-screen)).
+   - Only the 5 **active** subjects are counted (see [section 3.7](#37-settings-screen)).
 
-4. **"مهام النهارده" (Today's tasks)**
+5. **"مهام النهارده" (Today's tasks)**
    - Lists every task, across all 5 subjects, that is **not done** and whose **due date is today or earlier**.
    - Sorted by due date (oldest first), then by creation time.
-   - Each row has a checkbox (tick it to complete the task directly from Home, with the toast "عاش! خلّصت المهمة ✅"), the task title, a link to its subject, a type badge, and a due badge that says either "متأخرة · *date*" (overdue, shown in warning colour) or "النهارده · *date*".
+   - Each row has a checkbox (tick it to complete the task directly from Home, with the toast "عاش! خلّصت المهمة ✅" — ticking a lesson also offers automatic reviews when enabled), the task title, a link to its subject, a type badge, and a due badge that says either "متأخرة · *date*" (overdue, shown in warning colour) or "النهارده · *date*".
    - A counter pill shows how many tasks are listed.
    - If nothing is due: "يومك رايق! مفيش مهام متأخرة أو معادها النهارده."
 
-5. **"المواد الدراسية (5 مواد)" (Subject cards)** — one card per subject, in a fixed order (Arabic, English, Chemistry, Physics, then Biology or Mathematics). Each card shows:
+6. **"جدول الأسبوع الحالي" (Current weekly schedule)**
+   - Displays the current **Saturday–Friday** week with the date range in the header and today's row marked **"النهارده"**.
+   - Lists the recurring schedule entries for the 5 **active** subjects on their selected weekdays; clicking any chip opens that subject's **الجدول** tab.
+   - If no recurring entries exist across active subjects: *"لسه مفيش مواعيد ثابتة — افتح أي مادة وضيف جدولك من تاب "الجدول"."*
+
+7. **"المواد الدراسية (5 مواد)" (Subject cards)** — one card per subject, in a fixed order (Arabic, English, Chemistry, Physics, then Biology or Mathematics). Each card shows:
    - Subject icon in a coloured circle and the subject name.
    - Percentage done and a progress bar in the subject's colour.
    - If the subject has no tasks: a **"+ ضيف أول مهمة"** button that opens the subject and puts the cursor straight into the "add task" box.
@@ -156,7 +165,7 @@ Opened from a subject card. Everything on this page takes on the subject's colou
 2. **Subject banner**: icon, subject name, a sub-line and the progress percentage with a progress bar.
    - Sub-line: "ابدأ سجل دروسك وامتحاناتك" when the subject is empty, otherwise "خلصت *X* من *Y* مهمة".
 3. **Exam date bar** ("تاريخ الامتحان"): pick the date of this subject's exam with the [custom date picker](#5-the-date-picker). Beside it a status appears: "باقي *N* يوم" or "الامتحان النهارده". The same countdown shows on the Home card. A date in the past shows no status.
-4. **Two tabs**: "المهام" (Tasks) and "الملفات" (Files). Each shows a count in brackets when it is not zero, e.g. "المهام (12)".
+4. **Three tabs**: "المهام" (Tasks), "الملفات" (Files) and "الجدول" (Weekly Schedule). Each shows a count in brackets when it is not zero, e.g. "المهام (12)".
 
 ### 3.4 Tasks tab
 
@@ -175,6 +184,7 @@ Opened from a subject card. Everything on this page takes on the subject's colou
   - Due today and not done → "النهارده · *date*".
   - Otherwise just the date.
 - Ticking the checkbox marks the task done: it is struck through and dimmed, and the checkmark plays a short "pop" animation. Tick it again to undo.
+- **Auto reviews (المراجعات التلقائية)**: ticking a **lesson** (`درس`) task done for the first time (when enabled in Settings) asks *"تحب تضيف مراجعات بعد يوم وأسبوع وشهر؟"* using a primary confirmation button ("أيوه، ضيفهم" / "لأ، شكرًا"). Accepting creates up to 3 `review` tasks at **+1**, **+7** and **+30** days from today titled `"مراجعة 1: …"`, `"مراجعة 2: …"`, `"مراجعة 3: …"` (max 160 characters). Whether accepted or declined, `reviewsOffered` is saved on that lesson so unticking and re-ticking it never asks again. If the subject has an upcoming `examDate` (`>= today`), reviews falling on or after the exam date are excluded; if none qualify, no prompt is shown. Past exam dates do not block auto reviews.
 - **تعديل (Edit)**: edit title, type and due date in place, then "حفظ" or "إلغاء". Pressing Esc in the title box cancels. Success toast: "تم تعديل المهمة ✅". An empty title is rejected ("اكتب عنوان المهمة الأول").
 - **حذف (Delete)**: asks for confirmation ("متأكد إنك عايز تحذف "…"؟") before deleting; toast "تم حذف المهمة".
 
@@ -186,7 +196,17 @@ Opened from a subject card. Everything on this page takes on the subject's colou
 
 Described in detail in [section 6](#6-files-images-and-folders) and [section 7](#7-the-pdf-viewer). In short: upload many photos/files at once, organise them into optional folders, open images in a preview and PDFs in a built-in viewer, download or move files, all stored on your device.
 
-### 3.6 Settings screen
+### 3.6 Schedule tab (الجدول الأسبوعي)
+
+Manages recurring weekly entries for the subject (such as fixed classes or weekly reviews):
+
+- **Add entry**: enter a title (max 160 characters), pick a task type (**درس** default, **مراجعة**, **امتحان**, **واجب**), select one or more weekdays ordered **Saturday → Friday** (`السبت` first), and click **"+ إضافة للجدول"**.
+- **Automatic daily generation**: on app start, when returning to the page/tab (after reading the latest `localStorage` first without interrupting any active inline edit or open modal), and when adding/editing entries or switching tracks, normal tasks are generated automatically for matching scheduled days:
+  - Uses deterministic IDs (`rec_<entryId>_YYYY-MM-DD`) and tracks `lastGeneratedDate` so tasks never duplicate and a deleted generated task never comes back.
+  - Missed days are backfilled up to **7 days max** (including today), never before the entry's `startDate`.
+- **Edit / Delete**: edit the title, task type or weekdays inline, or delete the schedule entry. Deleting a schedule entry keeps all tasks that were already generated in the Tasks tab.
+
+### 3.7 Settings screen
 
 Opened from the Home header. Sections, in order:
 
@@ -194,11 +214,12 @@ Opened from the Home header. Sections, in order:
 2. **Change name** ("تغيير الاسم"): max 50 characters, cannot be empty. Toast "تم تحديث الاسم ✅".
 3. **Change track** ("تغيير الشعبة"): switch between **Biology** and **Mathematics** at any time. Toast "تم تغيير الشعبة إلى …".
    - The other subject disappears from Home and from all totals.
-   - **Nothing is deleted if the old subject contained data.** Its tasks, exam date and folders are kept (hidden); its uploaded files also stay in the database. Switching back brings everything back. If the old subject was completely empty it is simply discarded.
+   - **Nothing is deleted if the old subject contained data.** Its tasks, exam date, folders and weekly schedule are kept (hidden); its uploaded files also stay in the database. Switching back brings everything back (and generates any pending scheduled tasks for that track). If the old subject was completely empty it is simply discarded.
    - Hidden-subject data is still included in backups.
 4. **PDF open mode** ("طريقة فتح ملفات PDF"): three radio options — see [section 7.1](#71-choosing-how-pdfs-open).
-5. **Backup** ("النسخة الاحتياطية"): live stats ("البيانات الحالية: *N* مهمة، و *M* ملف (*size*)"), a size warning when files exceed ~12 MB, the "include images and files" checkbox, and the **Export** / **Import** buttons. See [section 8](#8-backup-export-and-import).
-6. **Install card** ("ثبّت مذاكرتي على موبايلك"): appears only when installing is possible and the app is not already installed. See [section 10.3](#103-the-install-card).
+5. **Auto reviews** ("المراجعات التلقائية"): toggle switch (enabled by default, `شغالة` / `مقفولة`) controlling whether completing a lesson prompts to add +1/+7/+30 day reviews.
+6. **Backup** ("النسخة الاحتياطية"): live stats ("البيانات الحالية: *N* مهمة، و *M* ملف (*size*)"), a size warning when files exceed ~12 MB, the "include images and files" checkbox, and the **Export** / **Import** buttons. See [section 8](#8-backup-export-and-import).
+7. **Install card** ("ثبّت مذاكرتي على موبايلك"): appears only when installing is possible and the app is not already installed. See [section 10.3](#103-the-install-card).
 
 The theme toggle is also available in this screen's title row.
 
@@ -372,17 +393,23 @@ Settings → **استيراد نسخة احتياطية** → choose a `.json` f
       "arabic": {
         "tasks": [
           { "id": "id_lq2x_ab12cd34", "title": "قصيدة البردة", "type": "lesson",
-            "done": false, "createdAt": 1797000000000, "dueDate": "2026-12-20" }
+            "done": false, "createdAt": 1797000000000, "dueDate": "2026-12-20",
+            "reviewsOffered": true }
         ],
         "folders": [
           { "id": "id_lq2y_ef56gh78", "name": "النحو", "createdAt": 1797000100000 }
         ],
+        "schedule": [
+          { "id": "id_lq2z_mn12op34", "title": "حصة نحو", "type": "lesson",
+            "weekdays": [6, 2], "startDate": "2026-12-12",
+            "lastGeneratedDate": "2026-12-15", "createdAt": 1797000150000 }
+        ],
         "examDate": "2027-01-15"
       },
-      "english": { "tasks": [], "folders": [] },
-      "chemistry": { "tasks": [], "folders": [] },
-      "physics": { "tasks": [], "folders": [] },
-      "math": { "tasks": [], "folders": [] }
+      "english": { "tasks": [], "folders": [], "schedule": [] },
+      "chemistry": { "tasks": [], "folders": [], "schedule": [] },
+      "physics": { "tasks": [], "folders": [], "schedule": [] },
+      "math": { "tasks": [], "folders": [], "schedule": [] }
     }
   },
   "files": [
@@ -393,7 +420,7 @@ Settings → **استيراد نسخة احتياطية** → choose a `.json` f
 }
 ```
 
-- `dueDate`, `examDate` and `folderId` are written only when set.
+- `dueDate`, `examDate`, `folderId` and `reviewsOffered` (when `true`) are written only when set.
 - `files` is present only when "include files" was ticked.
 
 ### 8.4 Weekly backup reminder
@@ -410,8 +437,9 @@ A backup is accepted only if all of these hold (otherwise import stops with a sp
 - It is valid JSON and a JSON object. Both the current wrapped format (`data` object) and the older unwrapped format are accepted.
 - `user.name` is a non-empty string; `user.elective` is `biology` or `math`; `subjects` is an object.
 - The four core subjects and the chosen track subject each exist and have a `tasks` array.
-- Every task has a non-empty title, a valid `type` and a boolean `done`. Titles are trimmed to 160 characters; invalid dates are dropped; missing ids are generated.
+- Every task has a non-empty title, a valid `type` and a boolean `done`. Titles are trimmed to 160 characters; invalid dates are dropped; missing ids are generated; `reviewsOffered: true` is preserved when present.
 - `folders`, when present, must be an array of objects with non-empty names; case-insensitive duplicate names are skipped.
+- `schedule`, when present, must be an array of objects with non-empty titles, valid `type`, and valid `weekdays` (integers `0..6`); older backups without `schedule` default to `[]`.
 - `files`, when present, must be an array; each entry needs a name, a valid `subjectId` and Base64 content (the legacy `dataUrl` field is also understood). A `folderId` that does not exist is ignored (the file goes to the root).
 - The user name is trimmed to 50 characters.
 
@@ -423,10 +451,12 @@ A backup is accepted only if all of these hold (otherwise import stops with a sp
 
 | Key | Content |
 |---|---|
-| `thanwya_study_tracker_v1` | Main data: user (name, track), and for each subject its tasks, folders and exam date |
+| `thanwya_study_tracker_v1` | Main data: user (name, track), and for each subject its tasks, folders, schedule and exam date |
 | `thanwya_theme_v1` | `"light"` or `"dark"` — only present after the user picks a theme manually |
 | `thanwya_last_backup_v1` | Timestamp (ms) of the last export, or of profile creation |
 | `thanwya_pdf_open_mode_v1` | `"ask"`, `"inline"` or `"external"` (default `inline`) |
+| `thanwya_install_banner_dismissed_v1` | Timestamp (ms) of when the Home install banner was dismissed (hides it for 14 days) |
+| `thanwya_auto_review_v1` | `"true"` or `"false"` (default enabled; `"0"` also treated as off) — controls auto review prompts |
 
 **Main data shape**
 
@@ -436,15 +466,19 @@ A backup is accepted only if all of these hold (otherwise import stops with a sp
   "subjects": {
     "arabic": {
       "tasks": [ { "id": "…", "title": "…", "type": "lesson|review|exam|homework",
-                   "done": false, "dueDate": "YYYY-MM-DD or empty", "createdAt": 0 } ],
+                   "done": false, "dueDate": "YYYY-MM-DD or empty", "createdAt": 0,
+                   "reviewsOffered": true } ],
       "examDate": "YYYY-MM-DD or empty",
-      "folders": [ { "id": "…", "name": "…", "createdAt": 0 } ]
+      "folders": [ { "id": "…", "name": "…", "createdAt": 0 } ],
+      "schedule": [ { "id": "…", "title": "…", "type": "lesson|review|exam|homework",
+                      "weekdays": [6, 2], "startDate": "YYYY-MM-DD",
+                      "lastGeneratedDate": "YYYY-MM-DD or empty", "createdAt": 0 } ]
     }
   }
 }
 ```
 
-On every load the data is validated and normalised (unknown task types become `lesson`, invalid dates are cleared, folder names trimmed to 40 characters, duplicate folder names removed, etc.). Data saved by older versions of the app (before due dates, exam dates or folders existed) loads fine.
+On every load the data is validated and normalised (unknown task types become `lesson`, invalid dates are cleared, folder names trimmed to 40 characters, duplicate folder names removed, schedule weekdays validated `0..6` and sorted Saturday-first, etc.). Data saved by older versions of the app (before due dates, exam dates, folders, `reviewsOffered` or `schedule` existed) loads fine.
 
 ### 9.2 IndexedDB
 
@@ -500,15 +534,16 @@ Cache name: `mozakarty-` + `CACHE_VERSION` (currently **`v2`**). Old `mozakarty-
 - The service worker **never touches** `localStorage` or `IndexedDB`.
 - It is registered after page load, only on `https://` or `localhost`. It does not run when `index.html` is opened directly from disk (`file://`).
 
-**What works offline** (after one online visit): the whole interface, all tasks, dates, folders, images and documents, backups (export/import), and — once a PDF has been opened online at least once — the PDF viewer. **Needs internet:** first-ever visit, receiving app updates, and the Cairo font on the very first load.
+**What works offline** (after one online visit): the whole interface, all tasks, dates, weekly schedule generation, folders, images and documents, backups (export/import), and — once a PDF has been opened online at least once — the PDF viewer. **Needs internet:** first-ever visit, receiving app updates, and the Cairo font on the very first load.
 
 ### 10.3 The install card
 
-Shown in Settings only when it can help:
-- **Android / desktop Chrome and Edge:** an **"تثبيت التطبيق"** button that triggers the browser's install prompt (captured from the `beforeinstallprompt` event). After installing: toast "تم تثبيت مذاكرتي على جهازك ✅" and the card disappears.
-- **iPhone / iPad (Safari):** instructions instead — "اضغط زرار المشاركة ثم إضافة إلى الشاشة الرئيسية".
-- Hidden when the app already runs as an installed app.
-- It always carries a warning for iPhone users: data from Safari does **not** move to the installed app automatically — **export a backup before installing and import it afterwards**.
+Install prompts appear in two places using the same `beforeinstallprompt` / standalone / iOS detection logic: a **Home install banner** (right under the Home header) and the **install card in Settings**. Both appear only when helpful:
+- **Android / desktop Chrome and Edge:** an install button (**"ثبّت التطبيق عندك"** on Home, **"تثبيت التطبيق"** in Settings) that triggers the browser's install prompt (captured from the `beforeinstallprompt` event). After installing: toast "تم تثبيت مذاكرتي على جهازك ✅" and both disappear.
+- **iPhone / iPad (Safari):** instructions instead (without an install button) — "اضغط زرار المشاركة ثم إضافة إلى الشاشة الرئيسية".
+- **Dismissing on Home:** the **×** button hides the Home banner for 14 days (`thanwya_install_banner_dismissed_v1`), leaving the Settings install card unaffected.
+- Hidden when the app already runs as an installed app (`display-mode: standalone` / `navigator.standalone`) or when unsupported, and updated automatically on `beforeinstallprompt`, `appinstalled`, display-mode changes, and returning to Home.
+- Both places always carry a warning for iPhone users: data from Safari does **not** move to the installed app automatically — **export a backup before installing and import it afterwards**.
 
 ### 10.4 Storage and installed apps
 
@@ -534,7 +569,7 @@ Shown in Settings only when it can help:
 
 ## 12. Accessibility and keyboard support
 
-- Semantic structure: `section` per screen, headings, labelled forms, `role="tablist"/"tab"/"tabpanel"` for the subject tabs, `role="checkbox"` task toggles with descriptive labels (e.g. "إتمام *task title*"), `role="progressbar"` on the progress ring and bars, `role="dialog"` with `aria-modal` on every window, `aria-live` regions for toasts, page counter and zoom label. More than 60 explicit `aria-label`s.
+- Semantic structure: `section` per screen, headings, labelled forms, `role="tablist"/"tab"/"tabpanel"` for the subject tabs, `role="checkbox"` task toggles with descriptive labels (e.g. "إتمام *task title*"), `role="switch"` for the auto review toggle, `role="progressbar"` on the progress ring and bars, `role="dialog"` with `aria-modal` on every window, `aria-live` regions for toasts, install banner, page counter and zoom label. More than 60 explicit `aria-label`s.
 - Subject cards, file thumbnails and folder cards are focusable and respond to Enter/Space.
 - Clear visible **focus outlines** (`:focus-visible`) on interactive elements.
 - Dialogs keep Tab focus inside them and, where applicable, return focus to the control that opened them; **Esc** closes windows in this priority order: date picker → PDF choice → PDF viewer → folder delete → folder create/rename → move → confirmation → image preview.
@@ -568,6 +603,9 @@ Defined at the top of the script in `index.html`:
 | Task title length | 160 | Characters |
 | User name length | 50 | Characters |
 | `BACKUP_REMINDER_MS` | 7 days | Delay before the backup reminder appears |
+| `INSTALL_BANNER_DISMISS_MS` | 14 days | Duration the dismissed Home install banner stays hidden |
+| `AUTO_REVIEW_OFFSETS` | 1, 7, 30 days | Automatic review offsets after completing a lesson |
+| Weekly schedule backfill | max 7 days | Maximum missed days backfilled (never before `startDate`) |
 | `LARGE_BACKUP_WARN_BYTES` | 12 MB | Total file size that triggers the "large backup" notice |
 | `PDF_MIN_ZOOM` / `PDF_MAX_ZOOM` / `PDF_ZOOM_STEP` | 0.5 / 3.0 / 0.25 | PDF viewer zoom range and step |
 | `PDF_MAX_CONCURRENT_RENDERS` | 2 | Pages rendered at the same time |
@@ -589,6 +627,9 @@ Selected user-facing messages (Arabic → meaning):
 |---|---|
 | عاش! خلّصت المهمة ✅ | Nice! You finished the task (from "Today's tasks") |
 | تمت إضافة المهمة ✅ / تم تعديل المهمة ✅ / تم حذف المهمة | Task added / edited / deleted |
+| تمت إضافة مراجعة تلقائية ✅ / مراجعتين / 3 مراجعات تلقائية ✅ | Automatic review task(s) created |
+| تم تشغيل المراجعات التلقائية ✅ / تم إيقاف المراجعات التلقائية | Auto reviews turned on / off |
+| تمت إضافة الموعد للجدول الأسبوعي ✅ / تم تعديل الموعد الأسبوعي / تم حذف الموعد من الجدول | Weekly schedule entry added / edited / deleted |
 | تم إنشاء الفولدر ✅ / تم تعديل اسم الفولدر ✅ | Folder created / renamed |
 | تم حذف الفولدر وبقيت الملفات في "ملفات بدون فولدر" ✅ | Folder deleted, files kept in the root |
 | تم حذف الفولدر وملفاته / تم حذف الفولدر | Folder (and files) deleted / empty folder deleted |
@@ -623,6 +664,8 @@ Selected user-facing messages (Arabic → meaning):
 | مادتك جاهزة! لسه مفيش مهام متسجلة | The subject has no tasks yet |
 | مفيش مهام من النوع ده دلوقتي | No tasks of the selected type |
 | يومك رايق! مفيش مهام متأخرة أو معادها النهارده. | Nothing due today |
+| لسه مفيش مواعيد ثابتة — افتح أي مادة وضيف جدولك من تاب "الجدول". | No weekly schedule entries across active subjects |
+| مفيش مواعيد ثابتة متسجلة للمادة دي | The subject has no recurring schedule entries yet |
 | لسه مفيش صور أو ملفات مرفوعة للمادة دي. | No files in the subject |
 | الفولدر ده لسه فاضي. | The folder is empty |
 
@@ -633,22 +676,23 @@ Selected user-facing messages (Arabic → meaning):
 Everything is in `index.html`, in this order: `<head>` (meta tags, icons, early theme script, font links, all CSS) → `<body>` markup (four screens, then all dialogs) → one script wrapped in an IIFE with `'use strict'`.
 
 **Markup**
-- Screens: `#view-welcome`, `#view-home`, `#view-subject`, `#view-settings`.
+- Screens: `#view-welcome`, `#view-home` (including `#home-install-banner` and `#weekly-schedule-section`), `#view-subject` (three tabs including `#panel-schedule`), `#view-settings` (including `#auto-review-card` and `#install-app-card`).
 - Dialogs: folder create/rename, folder delete, move files, confirmation, image preview, PDF choice, full-screen PDF viewer (`#pdf-viewer-modal`), plus `#toast-container` and the storage banner.
 
 **Script areas** (function names, in file order)
-- *Setup and constants:* subject catalogue, task types, SVG icon shapes (`createSvgIcon`, `createEl`).
+- *Setup and constants:* subject catalogue, task types, `WEEKDAYS_SAT_FIRST`, `AUTO_REVIEW_OFFSETS`, SVG icon shapes (`createSvgIcon`, `createEl`).
 - *Theme:* `getSavedThemePreference`, `applyTheme`, `initThemeSystem`.
-- *Helpers:* `generateId`, `showToast`, `showStorageWarning`, `formatBytes`, and the date helpers (`toLocalDateStr`, `parseLocalDate`, `normalizeDateString`, `getDaysDiffFromToday`, `formatFullArabicDate`, …).
+- *Helpers:* `generateId`, `showToast`, `showStorageWarning`, `formatBytes`, and the date helpers (`toLocalDateStr`, `parseLocalDate`, `normalizeDateString`, `addLocalDays`, `getDaysDiffFromToday`, `formatFullArabicDate`, …).
 - *Date picker:* `createDatePicker`, `openDatePicker`, `renderDatePickerDialog`, keyboard and positioning helpers.
-- *Persistence:* `loadStateFromLocalStorage`, `saveState`, `normalizeAppData`, `normalizeTask`, `normalizeFolder`; IndexedDB helpers (`openFilesDB`, `getFilesBySubject`, `saveFileToDB`, `deleteFileFromDB`, `updateFilesFolderInDB`, `replaceAllFilesInDB`, …); `requestPersistentStorage`.
+- *Persistence:* `loadStateFromLocalStorage`, `saveState`, `normalizeAppData`, `normalizeTask`, `normalizeScheduleEntry`, `normalizeFolder`; IndexedDB helpers (`openFilesDB`, `getFilesBySubject`, `saveFileToDB`, `deleteFileFromDB`, `updateFilesFolderInDB`, `replaceAllFilesInDB`, …); `requestPersistentStorage`.
 - *Images:* `processImageFile`.
 - *Navigation and dialogs:* `switchView`, `showConfirmModal`, focus-trap helpers, image preview.
 - *PDF:* `isPdfRecord`, `getPdfOpenMode`, `openFileRecord`, `loadPdfJsLibrary`, `openPdfViewer`, `closePdfViewer`, and the page-slot rendering helpers.
-- *Screens:* `renderHome`, `renderTodayTasks`, `openSubjectPage`, `renderSubjectTasks`, `renderSubjectFiles`, `buildFilesTabContent`, `renderSettings`.
+- *Auto reviews & schedule generation:* `isAutoReviewEnabled`, `maybeOfferAutoReviews`, `toggleTaskDone`, `generateScheduledTasks`.
+- *Screens:* `renderHome`, `drawHomeContent`, `renderTodayTasks`, `renderHomeWeeklySchedule`, `openSubjectPage`, `renderSubjectTasks`, `renderSubjectSchedule`, `buildScheduleEditItem`, `renderSubjectFiles`, `buildFilesTabContent`, `renderSettings`, `initScheduleControls`.
 - *Folders and files UI:* folder modal, delete dialog, move dialog, file cards, upload handler (`handleFilesUpload`).
 - *Backup:* `handleExportBackup`, `validateAndParseBackup`, `handleImportBackup`.
-- *PWA:* `initInstallPrompt`, `updateInstallCardUI`, `registerServiceWorker`.
+- *PWA & page sync:* `initInstallPrompt`, `updateInstallCardUI`, `updateHomeInstallBannerUI`, `dismissInstallBanner`, `registerServiceWorker`, `isEditingInProgress`, `handlePageReturn`.
 - *Start-up:* `init()`.
 
 **Design rules the code follows**
@@ -705,7 +749,7 @@ Add it to the subject catalogue and ID lists, give it an icon in the SVG shapes 
 | Data disappeared | Site data/cache was cleared, a different browser/profile/device is being used, a different URL is being used, or private mode. Restore from a backup (Settings → import) |
 | Data differs between phone and computer | Storage is per device and browser. Export on one, import on the other |
 | Installed app icon does nothing (Android) | Open `chrome://webapks` in Chrome. If **Owning Browser** is empty, the install is not linked to a browser. Use Google Chrome itself, set it as the default browser, update it, uninstall the app completely, then reinstall via ⋮ → **Install app** (not "Add to Home screen") |
-| The "Install app" button is missing | Already installed, or the browser/device does not support installing, or the page is not served over HTTPS |
+| The "Install app" button is missing | Already installed, or the browser/device does not support installing, or the page is not served over HTTPS (or the Home banner was dismissed for 14 days via × — check Settings) |
 | New version does not show | Wait a few minutes after publishing, open the app online, close and reopen it. If assets changed, make sure `CACHE_VERSION` was increased |
 | PDF will not open in the viewer | If it was the very first PDF and the device was offline, the viewer library could not load: connect once and retry. Otherwise use **فتح برا الموقع** |
 | PDF viewer shows blank pages for some files | Very unusual image encodings (e.g. JPEG 2000) may not render. Open the file outside the site |
@@ -720,7 +764,7 @@ Add it to the subject catalogue and ID lists, give it an icon in the SVG shapes 
 
 - **No sync:** data is not shared between devices; use backups to move it.
 - **No account or recovery:** if the data and every backup are lost, they cannot be recovered.
-- **No manual task ordering**, no recurring tasks, no reminders/notifications, no search across tasks or files.
+- **No manual task ordering**, no notifications/alarms, no search across tasks or files.
 - **PDF viewer:** no text selection, search, bookmarks or annotations; the first use needs internet to cache the viewer library.
 - **Image conversion:** re-encoded images become JPEG (transparency and animation are lost).
 - **Backup file name** uses the UTC calendar date, so a backup made shortly after midnight in Egypt may carry the previous day's date.
