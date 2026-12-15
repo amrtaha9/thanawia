@@ -174,6 +174,14 @@
     html.theme-ready .install-banner-ios,
     html.theme-ready .today-tasks-card,
     html.theme-ready .today-task-row,
+    html.theme-ready .weekly-schedule-card,
+    html.theme-ready .weekly-day-row,
+    html.theme-ready .weekly-entry-chip,
+    html.theme-ready .weekday-choice-btn,
+    html.theme-ready .schedule-type-choice-btn,
+    html.theme-ready .switch-toggle-btn,
+    html.theme-ready .switch-track,
+    html.theme-ready .switch-thumb,
     html.theme-ready .subject-exam-bar,
     html.theme-ready .date-picker-trigger,
     html.theme-ready .date-picker-clear,
@@ -298,6 +306,10 @@
     .filter-pill:focus-visible,
     .elective-btn:focus-visible,
     .type-choice-btn:focus-visible,
+    .schedule-type-choice-btn:focus-visible,
+    .weekday-choice-btn:focus-visible,
+    .weekly-entry-chip:focus-visible,
+    .switch-toggle-btn:focus-visible,
     .file-preview-box:focus-visible,
     .pdf-viewer-scroll:focus-visible,
     .install-banner-close:focus-visible {
@@ -885,6 +897,104 @@
       flex-shrink: 0;
     }
 
+    /* Weekly Schedule Card on Home */
+    .weekly-schedule-section { margin-bottom: 22px; }
+    .weekly-schedule-card { padding: 14px; }
+    .weekly-days-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .weekly-day-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .weekly-day-row.is-today {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    @media (min-width: 600px) {
+      .weekly-day-row {
+        display: grid;
+        grid-template-columns: 168px 1fr;
+        align-items: center;
+        gap: 10px;
+      }
+    }
+    .weekly-day-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+    .weekly-day-name {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+    .weekly-day-date {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .weekly-day-today-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .weekly-day-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .weekly-day-empty {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+    .weekly-entry-chip {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 36px;
+      max-width: 100%;
+      padding: 5px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--subj-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: right;
+    }
+    .weekly-entry-chip:hover {
+      background: var(--subj-soft);
+    }
+    .weekly-entry-subj {
+      color: var(--subj-color);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .weekly-entry-title {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
     /* Balanced 5-Card Grid */
     .section-heading { margin: 0 0 14px; font-size: 1.1rem; font-weight: 800; }
     .subjects-grid {
@@ -1178,8 +1288,8 @@
 
     .tabs-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       background: var(--surface);
       border: 1.5px solid var(--border);
       padding: 6px;
@@ -1190,16 +1300,22 @@
     }
     .tab-btn {
       min-height: 50px;
+      padding: 6px 8px;
       border: none;
       border-radius: 12px;
       background: transparent;
       color: var(--text-muted);
       font-weight: 800;
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    @media (max-width: 440px) {
+      .tab-btn { font-size: 0.86rem; gap: 4px; padding: 6px 4px; }
+      .tab-btn .svg-icon { width: 16px; height: 16px; }
     }
     .tab-btn[aria-selected="true"] {
       background: var(--subj-circle, var(--primary));
@@ -1230,7 +1346,8 @@
       .add-task-submit { min-width: 130px; }
     }
     .type-selector-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .type-choice-btn {
+    .type-choice-btn,
+    .schedule-type-choice-btn {
       min-height: 44px;
       padding: 6px 4px;
       border-radius: 11px;
@@ -1240,9 +1357,54 @@
       font-weight: 700;
       font-size: 0.92rem;
     }
-    .type-choice-btn[aria-pressed="true"] {
+    .type-choice-btn[aria-pressed="true"],
+    .schedule-type-choice-btn[aria-pressed="true"] {
       background: var(--subj-soft, var(--primary-soft));
       border-color: var(--subj-accent, var(--primary));
+      color: var(--subj-color, var(--primary));
+    }
+    .schedule-days-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .weekday-selector-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .weekday-choice-btn {
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      flex: 1 1 auto;
+      white-space: nowrap;
+    }
+    .weekday-choice-btn[aria-pressed="true"] {
+      background: var(--subj-soft, var(--primary-soft));
+      border-color: var(--subj-accent, var(--primary));
+      color: var(--subj-color, var(--primary));
+    }
+    .schedule-weekdays-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .schedule-weekday-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--subj-soft, var(--primary-soft));
+      border: 1px solid var(--subj-border, var(--border));
       color: var(--subj-color, var(--primary));
     }
     .add-task-date-row {
@@ -2122,6 +2284,74 @@
       color: var(--text-muted);
     }
 
+    /* Auto Review Switch (Settings) */
+    .toggle-setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .toggle-setting-info {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .toggle-setting-info .settings-card-title { margin: 0 0 4px; }
+    .toggle-setting-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .switch-toggle-btn {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .switch-toggle-btn:hover { border-color: var(--border-strong); }
+    .switch-track {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      position: relative;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .switch-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      inset-inline-start: 3px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    }
+    .switch-toggle-btn[aria-checked="true"] {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .switch-toggle-btn[aria-checked="true"] .switch-track {
+      background: var(--primary);
+    }
+    .switch-toggle-btn[aria-checked="true"] .switch-thumb {
+      inset-inline-start: 23px;
+    }
+    .switch-label {
+      min-width: 44px;
+      text-align: center;
+    }
+
     /* Install App Card (Settings) */
     .install-card { display: flex; flex-direction: column; gap: 12px; }
     .install-card-head { display: flex; align-items: flex-start; gap: 12px; }
@@ -2528,7 +2758,8 @@
       .install-banner-main { gap: 10px; }
       .home-greeting { font-size: 1.26rem; }
       .type-selector-group { gap: 6px; }
-      .type-choice-btn { font-size: 0.84rem; }
+      .type-choice-btn,
+      .schedule-type-choice-btn { font-size: 0.84rem; }
       .icon-action-btn { min-width: 40px; padding: 6px 8px; font-size: 0.82rem; }
     }
   </style>
@@ -2617,6 +2848,7 @@
             </div>
           </div>
           <button type="button" id="btn-home-install-app" class="btn btn-primary install-banner-btn hidden">ثبّت التطبيق عندك</button>
+
           <button type="button" id="btn-dismiss-install-banner" class="install-banner-close" aria-label="إخفاء">×</button>
         </div>
         <div id="home-install-ios-box" class="install-banner-ios hidden">
@@ -2678,6 +2910,14 @@
         <div id="today-tasks-container" class="today-tasks-card"></div>
       </section>
 
+      <section id="weekly-schedule-section" class="weekly-schedule-section" aria-labelledby="weekly-schedule-heading">
+        <div class="today-section-header">
+          <h2 id="weekly-schedule-heading" class="section-heading">جدول الأسبوع الحالي</h2>
+          <span id="weekly-schedule-range" class="today-count-pill hidden"></span>
+        </div>
+        <div id="weekly-schedule-container" class="card weekly-schedule-card"></div>
+      </section>
+
       <h2 class="section-heading">المواد الدراسية (5 مواد)</h2>
       <div id="subjects-grid" class="subjects-grid"></div>
     </section>
@@ -2722,6 +2962,7 @@
       <div class="tabs-bar" role="tablist" aria-label="أقسام المادة">
         <button type="button" id="tab-tasks" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-tasks"></button>
         <button type="button" id="tab-files" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-files"></button>
+        <button type="button" id="tab-schedule" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-schedule"></button>
       </div>
 
       <div id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks">
@@ -2773,6 +3014,28 @@
           <p id="upload-status" class="upload-status hidden"></p>
         </div>
         <div id="files-list"></div>
+      </div>
+
+      <div id="panel-schedule" class="hidden" role="tabpanel" aria-labelledby="tab-schedule">
+        <div id="add-schedule-card" class="card add-task-card">
+          <form id="add-schedule-form" class="add-task-form" novalidate>
+            <div class="add-task-row">
+              <input id="new-schedule-title" class="input-field" type="text" maxlength="160" placeholder="مثلاً: حصة، درس أسبوعي، مراجعة ثابتة..." aria-label="عنوان الموعد الأسبوعي">
+              <button type="submit" class="btn btn-primary add-task-submit">+ إضافة للجدول</button>
+            </div>
+            <div class="type-selector-group" role="group" aria-label="نوع المهمة المتكررة">
+              <button type="button" class="schedule-type-choice-btn" data-task-type="lesson" aria-pressed="true">درس</button>
+              <button type="button" class="schedule-type-choice-btn" data-task-type="review" aria-pressed="false">مراجعة</button>
+              <button type="button" class="schedule-type-choice-btn" data-task-type="exam" aria-pressed="false">امتحان</button>
+              <button type="button" class="schedule-type-choice-btn" data-task-type="homework" aria-pressed="false">واجب</button>
+            </div>
+            <div class="schedule-days-group">
+              <span class="date-input-label">أيام التكرار (الأسبوع يبدأ من السبت):</span>
+              <div id="new-schedule-weekdays" class="weekday-selector-group" role="group" aria-label="اختيار أيام الأسبوع"></div>
+            </div>
+          </form>
+        </div>
+        <div id="schedule-list" class="tasks-list"></div>
       </div>
     </section>
 
@@ -2850,6 +3113,19 @@
               </label>
             </div>
           </fieldset>
+        </div>
+
+        <div id="auto-review-card" class="card">
+          <div class="toggle-setting-row">
+            <div class="toggle-setting-info">
+              <h2 id="auto-review-heading" class="settings-card-title">المراجعات التلقائية</h2>
+              <p class="toggle-setting-desc">لما تعلّم درس إنه خلص، نسألك تضيف مراجعات بعد يوم وأسبوع وشهر.</p>
+            </div>
+            <button type="button" id="btn-toggle-auto-review" class="switch-toggle-btn" role="switch" aria-checked="true" aria-labelledby="auto-review-heading">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span id="auto-review-status-label" class="switch-label">شغالة</span>
+            </button>
+          </div>
         </div>
 
         <div id="backup-card" class="card">
@@ -3016,6 +3292,7 @@
       const LAST_BACKUP_STORAGE_KEY = 'thanwya_last_backup_v1';
       const PDF_OPEN_MODE_STORAGE_KEY = 'thanwya_pdf_open_mode_v1';
       const INSTALL_BANNER_DISMISSED_STORAGE_KEY = 'thanwya_install_banner_dismissed_v1';
+      const AUTO_REVIEW_STORAGE_KEY = 'thanwya_auto_review_v1';
       const INSTALL_BANNER_DISMISS_MS = 14 * 24 * 60 * 60 * 1000;
       const BACKUP_REMINDER_MS = 7 * 24 * 60 * 60 * 1000;
       const DB_NAME = 'thanwya_study_files_db';
@@ -3046,6 +3323,22 @@
       const ALL_SUBJECT_IDS = ['arabic', 'english', 'chemistry', 'physics', 'biology', 'math'];
       const TASK_TYPES = { lesson: 'درس', review: 'مراجعة', exam: 'امتحان', homework: 'واجب' };
       const VALID_TASK_TYPES = ['lesson', 'review', 'exam', 'homework'];
+      const WEEKDAYS_SAT_FIRST = [
+        { day: 6, label: 'السبت' },
+        { day: 0, label: 'الأحد' },
+        { day: 1, label: 'الاثنين' },
+        { day: 2, label: 'الثلاثاء' },
+        { day: 3, label: 'الأربعاء' },
+        { day: 4, label: 'الخميس' },
+        { day: 5, label: 'الجمعة' }
+      ];
+      const WEEKDAY_LABELS = { 0: 'الأحد', 1: 'الاثنين', 2: 'الثلاثاء', 3: 'الأربعاء', 4: 'الخميس', 5: 'الجمعة', 6: 'السبت' };
+      const WEEKDAY_ORDER_MAP = { 6: 0, 0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6 };
+      const AUTO_REVIEW_OFFSETS = [
+        { days: 1, num: 1 },
+        { days: 7, num: 2 },
+        { days: 30, num: 3 }
+      ];
 
       // Uniform inline SVG path definitions (24x24, 1.9 stroke)
       const SVG_SHAPES = {
@@ -3196,8 +3489,11 @@
       let currentTab = 'tasks';
       let currentFilter = 'all';
       let selectedAddTaskType = 'lesson';
+      let selectedAddScheduleType = 'lesson';
+      const selectedAddScheduleWeekdays = new Set();
       let selectedWelcomeElective = null;
       let editingTaskId = null;
+      let editingScheduleId = null;
       let justCheckedTaskId = null;
       let currentFolderId = null;
       let isFileSelectMode = false;
@@ -3214,6 +3510,7 @@
       let activePreviewUrl = null;
       let activePreviewRecord = null;
       let confirmResolver = null;
+      let confirmRestoreEl = null;
       let folderModalState = null;
       let folderDeleteResolver = null;
       let lastFocusedBeforeFolderDelete = null;
@@ -3224,6 +3521,8 @@
       let appInstalledFlag = false;
       let installPromptInFlight = false;
       let installBannerSessionDismissed = false;
+      let autoReviewEnabledFallback = null;
+      let homeRenderToken = 0;
       let examDatePicker = null;
       let newTaskDuePicker = null;
       let activeDatePicker = null;
@@ -3265,6 +3564,7 @@
 
       const welcomeElectiveBtns = Array.from(document.querySelectorAll('#view-welcome .elective-btn'));
       const typeChoiceBtns = Array.from(document.querySelectorAll('.type-choice-btn'));
+      const scheduleTypeChoiceBtns = Array.from(document.querySelectorAll('.schedule-type-choice-btn'));
       const settingsElectiveBtns = Array.from(document.querySelectorAll('.settings-elective-btn'));
       const themeToggleBtns = Array.from(document.querySelectorAll('.theme-toggle-btn'));
       const pdfModeRadios = Array.from(document.querySelectorAll('input[name="pdf-open-mode"]'));
@@ -3413,19 +3713,26 @@
         pdfExternalBtn.appendChild(createSvgIcon('externalLink', 18));
         pdfExternalBtn.appendChild(createEl('span', 'pdf-viewer-btn-label', 'فتح برا الموقع'));
 
-        updateSubjectTabLabels(0, 0);
+        updateSubjectTabLabels(0, 0, 0);
       }
 
-      function updateSubjectTabLabels(tasksCount, filesCount) {
+      function updateSubjectTabLabels(tasksCount, filesCount, scheduleCount) {
         const tasksTab = $('tab-tasks');
         tasksTab.textContent = '';
-        tasksTab.appendChild(createSvgIcon('tasks', 19));
+        tasksTab.appendChild(createSvgIcon('tasks', 18));
         tasksTab.appendChild(document.createTextNode(' المهام' + (tasksCount > 0 ? ' (' + tasksCount + ')' : '')));
 
         const filesTab = $('tab-files');
         filesTab.textContent = '';
-        filesTab.appendChild(createSvgIcon('folder', 19));
+        filesTab.appendChild(createSvgIcon('folder', 18));
         filesTab.appendChild(document.createTextNode(' الملفات' + (filesCount > 0 ? ' (' + filesCount + ')' : '')));
+
+        const scheduleTab = $('tab-schedule');
+        if (scheduleTab) {
+          scheduleTab.textContent = '';
+          scheduleTab.appendChild(createSvgIcon('calendar', 18));
+          scheduleTab.appendChild(document.createTextNode(' الجدول' + (scheduleCount > 0 ? ' (' + scheduleCount + ')' : '')));
+        }
       }
 
       function generateId() {
@@ -4062,11 +4369,11 @@
         return {
           user: { name: name || '', elective: chosen },
           subjects: {
-            arabic: { tasks: [], examDate: '', folders: [] },
-            english: { tasks: [], examDate: '', folders: [] },
-            chemistry: { tasks: [], examDate: '', folders: [] },
-            physics: { tasks: [], examDate: '', folders: [] },
-            [chosen]: { tasks: [], examDate: '', folders: [] }
+            arabic: { tasks: [], examDate: '', folders: [], schedule: [] },
+            english: { tasks: [], examDate: '', folders: [], schedule: [] },
+            chemistry: { tasks: [], examDate: '', folders: [], schedule: [] },
+            physics: { tasks: [], examDate: '', folders: [], schedule: [] },
+            [chosen]: { tasks: [], examDate: '', folders: [], schedule: [] }
           }
         };
       }
@@ -4110,9 +4417,9 @@
 
       function normalizeTask(raw) {
         if (!raw || typeof raw !== 'object') return null;
-        const title = typeof raw.title === 'string' ? raw.title.trim() : '';
+        const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 160) : '';
         if (!title) return null;
-        return {
+        const task = {
           id: raw.id !== undefined && raw.id !== null && String(raw.id).trim() !== '' ? String(raw.id) : generateId(),
           title: title,
           type: VALID_TASK_TYPES.includes(raw.type) ? raw.type : 'lesson',
@@ -4120,6 +4427,58 @@
           dueDate: normalizeDateString(raw.dueDate),
           createdAt: typeof raw.createdAt === 'number' || typeof raw.createdAt === 'string' ? raw.createdAt : Date.now()
         };
+        if (raw.reviewsOffered === true) task.reviewsOffered = true;
+        return task;
+      }
+
+      function normalizeScheduleWeekdays(rawDays) {
+        if (!Array.isArray(rawDays)) return [];
+        const unique = new Set();
+        rawDays.forEach(function (d) {
+          if (typeof d === 'number' && Number.isInteger(d) && d >= 0 && d <= 6) {
+            unique.add(d);
+          }
+        });
+        return Array.from(unique).sort(function (a, b) {
+          return WEEKDAY_ORDER_MAP[a] - WEEKDAY_ORDER_MAP[b];
+        });
+      }
+
+      function normalizeScheduleEntry(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 160) : '';
+        if (!title) return null;
+        const weekdays = normalizeScheduleWeekdays(raw.weekdays);
+        if (weekdays.length === 0) return null;
+        const createdAt = typeof raw.createdAt === 'number' || typeof raw.createdAt === 'string' ? raw.createdAt : Date.now();
+        let startDate = normalizeDateString(raw.startDate);
+        if (!startDate) {
+          const dt = new Date(createdAt);
+          startDate = !Number.isNaN(dt.getTime()) ? toLocalDateStr(dt) : getTodayDateStr();
+        }
+        return {
+          id: raw.id !== undefined && raw.id !== null && String(raw.id).trim() !== '' ? String(raw.id) : generateId(),
+          title: title,
+          type: VALID_TASK_TYPES.includes(raw.type) ? raw.type : 'lesson',
+          weekdays: weekdays,
+          startDate: startDate,
+          lastGeneratedDate: normalizeDateString(raw.lastGeneratedDate),
+          createdAt: createdAt
+        };
+      }
+
+      function normalizeScheduleList(rawSchedule) {
+        if (!Array.isArray(rawSchedule)) return [];
+        const seenIds = new Set();
+        const cleaned = [];
+        rawSchedule.forEach(function (item) {
+          const entry = normalizeScheduleEntry(item);
+          if (!entry) return;
+          if (seenIds.has(entry.id)) entry.id = generateId();
+          seenIds.add(entry.id);
+          cleaned.push(entry);
+        });
+        return cleaned;
       }
 
       function normalizeFolder(raw) {
@@ -4159,8 +4518,9 @@
           const tasks = srcSubj && Array.isArray(srcSubj.tasks) ? srcSubj.tasks.map(normalizeTask).filter(Boolean) : [];
           const examDate = srcSubj ? normalizeDateString(srcSubj.examDate) : '';
           const folders = srcSubj ? normalizeFoldersList(srcSubj.folders) : [];
-          if (CORE_SUBJECT_IDS.includes(subjId) || subjId === elective || tasks.length > 0 || examDate || folders.length > 0) {
-            normalized.subjects[subjId] = { tasks: tasks, examDate: examDate, folders: folders };
+          const schedule = srcSubj ? normalizeScheduleList(srcSubj.schedule) : [];
+          if (CORE_SUBJECT_IDS.includes(subjId) || subjId === elective || tasks.length > 0 || examDate || folders.length > 0 || schedule.length > 0) {
+            normalized.subjects[subjId] = { tasks: tasks, examDate: examDate, folders: folders, schedule: schedule };
           }
         });
         return normalized;
@@ -4494,6 +4854,7 @@
         if (currentView === 'subject' && viewName !== 'subject') {
           revokeUrlList(activeThumbnailUrls);
           editingTaskId = null;
+          editingScheduleId = null;
           isFileSelectMode = false;
           selectedFileIds.clear();
         }
@@ -4504,26 +4865,45 @@
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
 
-      function showConfirmModal(title, message, okLabel) {
+      function showConfirmModal(title, message, okLabel, options) {
         closeActiveDatePicker({ restoreFocus: false });
         closeFolderModal(false);
         closeFolderDeleteModal('cancel', false);
         closeMoveModal(false);
         closePdfChoiceModal(false);
+        confirmRestoreEl = document.activeElement;
+        const isPrimary = Boolean(options && options.primary);
+        const cancelLabel = (options && options.cancelLabel) || 'إلغاء';
+        const okBtn = $('confirm-modal-ok');
+        const cancelBtn = $('confirm-modal-cancel');
+        okBtn.classList.toggle('btn-danger-solid', !isPrimary);
+        okBtn.classList.toggle('btn-primary', isPrimary);
         $('confirm-modal-title').textContent = title;
         $('confirm-modal-message').textContent = message;
-        $('confirm-modal-ok').textContent = okLabel || 'تأكيد';
+        okBtn.textContent = okLabel || 'تأكيد';
+        cancelBtn.textContent = cancelLabel;
         $('confirm-modal').classList.remove('hidden');
-        $('confirm-modal-cancel').focus();
+        (isPrimary ? okBtn : cancelBtn).focus();
         return new Promise(function (resolve) { confirmResolver = resolve; });
       }
 
       function closeConfirmModal(confirmed) {
         $('confirm-modal').classList.add('hidden');
+        const okBtn = $('confirm-modal-ok');
+        okBtn.classList.add('btn-danger-solid');
+        okBtn.classList.remove('btn-primary');
+        $('confirm-modal-cancel').textContent = 'إلغاء';
+        const restoreEl = confirmRestoreEl;
+        confirmRestoreEl = null;
         if (confirmResolver) {
           const resolve = confirmResolver;
           confirmResolver = null;
           resolve(Boolean(confirmed));
+        }
+        if (restoreEl && document.body.contains(restoreEl)) {
+          try { restoreEl.focus({ preventScroll: true }); } catch (err) {
+            try { restoreEl.focus(); } catch (_) {}
+          }
         }
       }
 
@@ -5319,6 +5699,7 @@
           scheduleNearPageRenders();
         } catch (err) {
           if (!pdfViewerState.isOpen || openToken !== pdfViewerState.openToken) return;
+
           if (loadingTask) {
             try { Promise.resolve(loadingTask.destroy()).catch(function () {}); } catch (_) {}
           }
@@ -5385,6 +5766,205 @@
         }
       }
 
+      // Auto Reviews & Unified Task Completion
+      function isAutoReviewEnabled() {
+        if (autoReviewEnabledFallback !== null) return autoReviewEnabledFallback;
+        try {
+          const val = window.localStorage.getItem(AUTO_REVIEW_STORAGE_KEY);
+          if (val === 'false' || val === '0') return false;
+          return true;
+        } catch (err) {
+          return true;
+        }
+      }
+
+      function syncAutoReviewToggleUI() {
+        const btn = $('btn-toggle-auto-review');
+        const label = $('auto-review-status-label');
+        if (!btn || !label) return;
+        const enabled = isAutoReviewEnabled();
+        btn.setAttribute('aria-checked', String(enabled));
+        label.textContent = enabled ? 'شغالة' : 'مقفولة';
+      }
+
+      function setAutoReviewEnabled(enabled) {
+        const clean = Boolean(enabled);
+        try {
+          window.localStorage.setItem(AUTO_REVIEW_STORAGE_KEY, clean ? 'true' : 'false');
+          autoReviewEnabledFallback = null;
+        } catch (err) {
+          autoReviewEnabledFallback = clean;
+        }
+        syncAutoReviewToggleUI();
+      }
+
+      async function maybeOfferAutoReviews(subjId, task) {
+        if (!task || task.type !== 'lesson' || task.reviewsOffered === true) return;
+        if (!isAutoReviewEnabled()) return;
+
+        const subj = ensureSubjectObj(subjId);
+        const todayStr = getTodayDateStr();
+        const examDate = normalizeDateString(subj.examDate);
+        const hasUpcomingExam = Boolean(examDate && examDate >= todayStr);
+
+        const candidates = [];
+        AUTO_REVIEW_OFFSETS.forEach(function (item) {
+          const dueStr = addLocalDays(todayStr, item.days);
+          if (!dueStr) return;
+          if (hasUpcomingExam && dueStr >= examDate) return;
+          candidates.push({
+            num: item.num,
+            dueDate: dueStr,
+            title: ('مراجعة ' + item.num + ': ' + task.title).slice(0, 160)
+          });
+        });
+
+        if (candidates.length === 0) return;
+
+        task.reviewsOffered = true;
+        saveState();
+
+        const questionText = candidates.length < 3
+          ? 'تحب تضيف مراجعات بعد يوم وأسبوع وشهر؟ (هيتضاف ' + candidates.length + ' قبل معاد الامتحان)'
+          : 'تحب تضيف مراجعات بعد يوم وأسبوع وشهر؟';
+
+        const accepted = await showConfirmModal(
+          'إضافة مراجعات تلقائية',
+          questionText,
+          'أيوه، ضيفهم',
+          { primary: true, cancelLabel: 'لأ، شكرًا' }
+        );
+        if (!accepted) return;
+
+        const targetTasks = getSubjectTasks(subjId);
+        for (let i = candidates.length - 1; i >= 0; i -= 1) {
+          const c = candidates[i];
+          targetTasks.unshift({
+            id: generateId(),
+            title: c.title,
+            type: 'review',
+            done: false,
+            dueDate: c.dueDate,
+            createdAt: Date.now()
+          });
+        }
+        justCheckedTaskId = null;
+        saveState();
+
+        if (currentView === 'home') {
+          await renderHome();
+        } else if (currentView === 'subject' && currentSubjectId === subjId && currentTab === 'tasks') {
+          renderSubjectTasks();
+        }
+
+        const toastMsg = candidates.length === 1
+          ? 'تمت إضافة مراجعة تلقائية ✅'
+          : (candidates.length === 2
+            ? 'تمت إضافة مراجعتين تلقائيتين ✅'
+            : 'تمت إضافة 3 مراجعات تلقائية ✅');
+        showToast(toastMsg, 'success');
+      }
+
+      async function toggleTaskDone(subjId, taskId, source) {
+        const tasks = getSubjectTasks(subjId);
+        const task = tasks.find(function (t) { return t.id === taskId; });
+        if (!task) return;
+
+        const nextDone = !task.done;
+        task.done = nextDone;
+        if (source === 'subject') {
+          justCheckedTaskId = nextDone ? task.id : null;
+        }
+        saveState();
+
+        if (source === 'home') {
+          if (nextDone) showToast('عاش! خلّصت المهمة ✅', 'success');
+          await renderHome();
+        } else {
+          renderSubjectTasks();
+          if (justCheckedTaskId) {
+            window.setTimeout(function () { justCheckedTaskId = null; }, 450);
+          }
+        }
+
+        if (nextDone) {
+          await maybeOfferAutoReviews(subjId, task);
+        }
+      }
+
+      // Weekly Schedule Generation
+      function generateScheduledTasks() {
+        if (!appData || !appData.subjects) return false;
+        const todayStr = getTodayDateStr();
+        const windowMinStr = addLocalDays(todayStr, -6);
+        let changed = false;
+
+        getActiveSubjectIds().forEach(function (subjId) {
+          const subj = ensureSubjectObj(subjId);
+          if (!Array.isArray(subj.schedule) || subj.schedule.length === 0) return;
+
+          const existingIds = new Set();
+          subj.tasks.forEach(function (t) {
+            if (t && t.id) existingIds.add(String(t.id));
+          });
+
+          subj.schedule.forEach(function (entry) {
+            if (!entry || !entry.id || !Array.isArray(entry.weekdays) || entry.weekdays.length === 0) return;
+            const startStr = normalizeDateString(entry.startDate) || todayStr;
+            const lastGenStr = normalizeDateString(entry.lastGeneratedDate);
+            const afterLastGenStr = lastGenStr ? addLocalDays(lastGenStr, 1) : '';
+
+            let scanStart = windowMinStr;
+            if (startStr > scanStart) scanStart = startStr;
+            if (afterLastGenStr && afterLastGenStr > scanStart) scanStart = afterLastGenStr;
+
+            if (scanStart > todayStr) return;
+
+            const daysSet = new Set(entry.weekdays);
+            const toInsert = [];
+            let cursor = scanStart;
+            let guard = 0;
+
+            while (cursor && cursor <= todayStr && guard < 14) {
+              guard += 1;
+              const dt = parseLocalDate(cursor);
+              if (dt && daysSet.has(dt.getDay())) {
+                const genId = 'rec_' + entry.id + '_' + cursor;
+                if (!existingIds.has(genId)) {
+                  existingIds.add(genId);
+                  toInsert.push({
+                    id: genId,
+                    title: entry.title,
+                    type: VALID_TASK_TYPES.includes(entry.type) ? entry.type : 'lesson',
+                    done: false,
+                    dueDate: cursor,
+                    createdAt: Date.now()
+                  });
+                }
+              }
+              cursor = addLocalDays(cursor, 1);
+            }
+
+            if (toInsert.length > 0) {
+              for (let i = 0; i < toInsert.length; i += 1) {
+                subj.tasks.unshift(toInsert[i]);
+              }
+              changed = true;
+            }
+
+            if (entry.lastGeneratedDate !== todayStr) {
+              entry.lastGeneratedDate = todayStr;
+              changed = true;
+            }
+          });
+        });
+
+        if (changed) {
+          saveState();
+        }
+        return changed;
+      }
+
       // Render: Home
       function renderTodayTasks(todayStr) {
         const container = $('today-tasks-container');
@@ -5437,10 +6017,7 @@
           checkBtn.setAttribute('aria-checked', 'false');
           checkBtn.setAttribute('aria-label', 'إتمام ' + task.title);
           checkBtn.addEventListener('click', function () {
-            task.done = true;
-            saveState();
-            showToast('عاش! خلّصت المهمة ✅', 'success');
-            renderHome();
+            toggleTaskDone(subjId, task.id, 'home');
           });
 
           const content = createEl('div', 'today-task-content');
@@ -5470,9 +6047,95 @@
         container.appendChild(list);
       }
 
-      async function renderHome() {
-        updateInstallCardUI();
-        await refreshFileCountsCache();
+      function renderHomeWeeklySchedule(todayStr) {
+        const container = $('weekly-schedule-container');
+        const rangeEl = $('weekly-schedule-range');
+        if (!container || !rangeEl) return;
+        container.textContent = '';
+
+        const todayDt = parseLocalDate(todayStr) || new Date();
+        const satOffset = (todayDt.getDay() + 1) % 7;
+        const weekStartStr = addLocalDays(todayDt, -satOffset);
+        const weekEndStr = addLocalDays(weekStartStr, 6);
+
+        const activeSubjs = getActiveSubjectIds();
+        let totalEntries = 0;
+        const byWeekday = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+
+        activeSubjs.forEach(function (subjId) {
+          const subj = ensureSubjectObj(subjId);
+          subj.schedule.forEach(function (entry) {
+            totalEntries += 1;
+            if (!Array.isArray(entry.weekdays)) return;
+            entry.weekdays.forEach(function (dayNum) {
+              if (byWeekday[dayNum]) {
+                byWeekday[dayNum].push({ subjId: subjId, entry: entry });
+              }
+            });
+          });
+        });
+
+        if (totalEntries === 0) {
+          rangeEl.classList.add('hidden');
+          const emptyBox = createEl('div', 'today-empty-state');
+          const emptyIcon = createEl('span', 'today-empty-icon');
+          emptyIcon.setAttribute('aria-hidden', 'true');
+          emptyIcon.appendChild(createSvgIcon('calendar', 20));
+          emptyBox.appendChild(emptyIcon);
+          emptyBox.appendChild(createEl('span', '', 'لسه مفيش مواعيد ثابتة — افتح أي مادة وضيف جدولك من تاب "الجدول".'));
+          container.appendChild(emptyBox);
+          return;
+        }
+
+        rangeEl.textContent = formatShortArabicDate(weekStartStr) + ' - ' + formatShortArabicDate(weekEndStr);
+        rangeEl.classList.remove('hidden');
+
+        const list = createEl('div', 'weekly-days-list');
+        for (let i = 0; i < 7; i += 1) {
+          const dateStr = addLocalDays(weekStartStr, i);
+          const dt = parseLocalDate(dateStr);
+          const weekday = dt ? dt.getDay() : WEEKDAYS_SAT_FIRST[i].day;
+          const isToday = dateStr === todayStr;
+
+          const row = createEl('div', 'weekly-day-row' + (isToday ? ' is-today' : ''));
+          const head = createEl('div', 'weekly-day-head');
+          head.appendChild(createEl('span', 'weekly-day-name', WEEKDAY_LABELS[weekday] || WEEKDAYS_SAT_FIRST[i].label));
+          head.appendChild(createEl('span', 'weekly-day-date', formatShortArabicDate(dateStr)));
+          if (isToday) {
+            head.appendChild(createEl('span', 'weekly-day-today-pill', 'النهارده'));
+          }
+
+          const itemsWrap = createEl('div', 'weekly-day-items');
+          const dayItems = byWeekday[weekday] || [];
+          if (dayItems.length === 0) {
+            itemsWrap.appendChild(createEl('span', 'weekly-day-empty', 'مفيش مواعيد'));
+          } else {
+            dayItems.forEach(function (item) {
+              const chip = createEl('button', 'weekly-entry-chip');
+              chip.type = 'button';
+              chip.setAttribute('data-subject', item.subjId);
+              chip.setAttribute('aria-label', SUBJECT_CATALOG[item.subjId].name + ': ' + item.entry.title + ' — فتح جدول المادة');
+              chip.appendChild(createEl('span', 'weekly-entry-subj', SUBJECT_CATALOG[item.subjId].name));
+              chip.appendChild(document.createTextNode('·'));
+              chip.appendChild(createEl('span', 'weekly-entry-title', item.entry.title));
+              const badge = createEl('span', 'task-type-badge', TASK_TYPES[item.entry.type] || 'درس');
+              badge.setAttribute('data-type', item.entry.type);
+              chip.appendChild(badge);
+              chip.addEventListener('click', function () {
+                openSubjectPage(item.subjId, false, 'schedule');
+              });
+              itemsWrap.appendChild(chip);
+            });
+          }
+
+          row.appendChild(head);
+          row.appendChild(itemsWrap);
+          list.appendChild(row);
+        }
+        container.appendChild(list);
+      }
+
+      function drawHomeContent() {
         const todayStr = getTodayDateStr();
         const greetingEl = $('home-greeting');
         greetingEl.textContent = '';
@@ -5571,6 +6234,7 @@
         $('backup-reminder').classList.toggle('hidden', !isBackupReminderDue(hasUserData));
 
         renderTodayTasks(todayStr);
+        renderHomeWeeklySchedule(todayStr);
 
         const remainingTasks = Math.max(0, totalTasks - doneTasks);
         const overallPercent = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
@@ -5588,6 +6252,20 @@
         $('stat-done').textContent = String(doneTasks);
         $('stat-remaining').textContent = String(remainingTasks);
         $('overall-motivation').textContent = getMotivationText(overallPercent, totalTasks);
+      }
+
+      async function renderHome() {
+        const myHomeToken = ++homeRenderToken;
+        updateInstallCardUI();
+        if (generateScheduledTasks()) saveState();
+        const prevSnap = getActiveSubjectIds().map(function (id) { return id + ':' + (fileCountsCache[id] || 0); }).join(',');
+        drawHomeContent();
+        await refreshFileCountsCache();
+        if (myHomeToken !== homeRenderToken || currentView !== 'home') return;
+        const nextSnap = getActiveSubjectIds().map(function (id) { return id + ':' + (fileCountsCache[id] || 0); }).join(',');
+        if (nextSnap !== prevSnap) {
+          drawHomeContent();
+        }
       }
 
       function renderSubjectExamBar() {
@@ -5611,9 +6289,10 @@
 
       // Render: Subject Page
       function ensureSubjectObj(subjId) {
-        if (!appData.subjects[subjId]) appData.subjects[subjId] = { tasks: [], examDate: '', folders: [] };
+        if (!appData.subjects[subjId]) appData.subjects[subjId] = { tasks: [], examDate: '', folders: [], schedule: [] };
         if (!Array.isArray(appData.subjects[subjId].tasks)) appData.subjects[subjId].tasks = [];
         if (!Array.isArray(appData.subjects[subjId].folders)) appData.subjects[subjId].folders = [];
+        if (!Array.isArray(appData.subjects[subjId].schedule)) appData.subjects[subjId].schedule = [];
         return appData.subjects[subjId];
       }
 
@@ -5621,11 +6300,17 @@
         return ensureSubjectObj(subjId).folders;
       }
 
-      function openSubjectPage(subjId, shouldFocusAdd) {
+      function getSubjectSchedule(subjId) {
+        return ensureSubjectObj(subjId).schedule;
+      }
+
+      function openSubjectPage(subjId, shouldFocusAdd, initialTab) {
         currentSubjectId = subjId;
-        currentTab = 'tasks';
+        const targetTab = (initialTab === 'files' || initialTab === 'schedule') ? initialTab : 'tasks';
+        currentTab = targetTab;
         currentFilter = 'all';
         editingTaskId = null;
+        editingScheduleId = null;
         justCheckedTaskId = null;
         currentFolderId = null;
         isFileSelectMode = false;
@@ -5643,27 +6328,40 @@
 
         renderSubjectExamBar();
         switchView('subject');
-        setSubjectTab('tasks');
-        if (shouldFocusAdd) {
+        setSubjectTab(targetTab);
+        if (shouldFocusAdd && targetTab === 'tasks') {
           window.setTimeout(focusAddTaskInput, 40);
         }
       }
 
       function setSubjectTab(tabName) {
-        currentTab = tabName;
-        const isTasks = tabName === 'tasks';
-        $('tab-tasks').setAttribute('aria-selected', String(isTasks));
-        $('tab-files').setAttribute('aria-selected', String(!isTasks));
-        $('panel-tasks').classList.toggle('hidden', !isTasks);
-        $('panel-files').classList.toggle('hidden', isTasks);
+        const normalizedTab = (tabName === 'files' || tabName === 'schedule') ? tabName : 'tasks';
+        currentTab = normalizedTab;
+        const isTasks = normalizedTab === 'tasks';
+        const isFiles = normalizedTab === 'files';
+        const isSchedule = normalizedTab === 'schedule';
 
-        if (isTasks) {
+        $('tab-tasks').setAttribute('aria-selected', String(isTasks));
+        $('tab-files').setAttribute('aria-selected', String(isFiles));
+        $('tab-schedule').setAttribute('aria-selected', String(isSchedule));
+        $('panel-tasks').classList.toggle('hidden', !isTasks);
+        $('panel-files').classList.toggle('hidden', !isFiles);
+        $('panel-schedule').classList.toggle('hidden', !isSchedule);
+
+        if (!isTasks) editingTaskId = null;
+        if (!isSchedule) editingScheduleId = null;
+        if (!isFiles) {
           isFileSelectMode = false;
           selectedFileIds.clear();
           revokeUrlList(activeThumbnailUrls);
+        }
+
+        if (isTasks) {
           renderSubjectTasks();
-        } else {
+        } else if (isFiles) {
           renderSubjectFiles();
+        } else {
+          renderSubjectSchedule();
         }
       }
 
@@ -5796,10 +6494,10 @@
         $('subject-congrats').classList.toggle('hidden', !(total > 0 && done === total));
 
         const cachedFiles = fileCountsCache[currentSubjectId] || 0;
-        updateSubjectTabLabels(total, cachedFiles);
+        updateSubjectTabLabels(total, cachedFiles, getSubjectSchedule(currentSubjectId).length);
         refreshFileCountsCache().then(function () {
           if (currentView === 'subject' && currentSubjectId) {
-            updateSubjectTabLabels(getSubjectTasks(currentSubjectId).length, fileCountsCache[currentSubjectId] || 0);
+            updateSubjectTabLabels(getSubjectTasks(currentSubjectId).length, fileCountsCache[currentSubjectId] || 0, getSubjectSchedule(currentSubjectId).length);
           }
         });
 
@@ -5862,13 +6560,7 @@
             }
           }
           checkBtn.addEventListener('click', function () {
-            task.done = !task.done;
-            justCheckedTaskId = task.done ? task.id : null;
-            saveState();
-            renderSubjectTasks();
-            if (justCheckedTaskId) {
-              window.setTimeout(function () { justCheckedTaskId = null; }, 450);
-            }
+            toggleTaskDone(currentSubjectId, task.id, 'subject');
           });
 
           const bodyEl = createEl('div', 'task-body');
@@ -5912,6 +6604,199 @@
           actionsEl.appendChild(editBtn);
           actionsEl.appendChild(deleteBtn);
           itemEl.appendChild(checkBtn);
+          itemEl.appendChild(bodyEl);
+          itemEl.appendChild(actionsEl);
+          listEl.appendChild(itemEl);
+        });
+      }
+
+      function buildScheduleEditItem(entry) {
+        const editForm = createEl('form', 'task-edit-form');
+        const titleInput = createEl('input', 'input-field');
+        titleInput.type = 'text';
+        titleInput.maxLength = 160;
+        titleInput.value = entry.title;
+        titleInput.setAttribute('aria-label', 'تعديل عنوان الموعد الأسبوعي');
+
+        const editDays = new Set(Array.isArray(entry.weekdays) ? entry.weekdays : []);
+        const weekdaysGroup = createEl('div', 'weekday-selector-group');
+        weekdaysGroup.setAttribute('role', 'group');
+        weekdaysGroup.setAttribute('aria-label', 'تعديل أيام التكرار');
+
+        WEEKDAYS_SAT_FIRST.forEach(function (wd) {
+          const dBtn = createEl('button', 'weekday-choice-btn', wd.label);
+          dBtn.type = 'button';
+          dBtn.setAttribute('aria-pressed', String(editDays.has(wd.day)));
+          dBtn.addEventListener('click', function () {
+            if (editDays.has(wd.day)) editDays.delete(wd.day);
+            else editDays.add(wd.day);
+            dBtn.setAttribute('aria-pressed', String(editDays.has(wd.day)));
+          });
+          weekdaysGroup.appendChild(dBtn);
+        });
+
+        const controls = createEl('div', 'task-edit-controls');
+        const typeSelect = createEl('select', 'select-field');
+        typeSelect.setAttribute('aria-label', 'تعديل نوع الموعد');
+        VALID_TASK_TYPES.forEach(function (k) {
+          const opt = createEl('option', '', TASK_TYPES[k]);
+          opt.value = k;
+          if (entry.type === k) opt.selected = true;
+          typeSelect.appendChild(opt);
+        });
+
+        const saveBtn = createEl('button', 'btn btn-primary btn-sm', 'حفظ');
+        saveBtn.type = 'submit';
+        const cancelBtn = createEl('button', 'btn btn-secondary btn-sm', 'إلغاء');
+        cancelBtn.type = 'button';
+
+        cancelBtn.addEventListener('click', function () {
+          editingScheduleId = null;
+          renderSubjectSchedule();
+        });
+
+        editForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const newTitle = titleInput.value.trim().slice(0, 160);
+          if (!newTitle) {
+            showToast('اكتب عنوان الموعد الأول', 'error');
+            titleInput.focus();
+            return;
+          }
+          const newWeekdays = normalizeScheduleWeekdays(Array.from(editDays));
+          if (newWeekdays.length === 0) {
+            showToast('اختار يوم واحد على الأقل للتكرار', 'error');
+            return;
+          }
+
+          const prevDaysSet = new Set(Array.isArray(entry.weekdays) ? entry.weekdays : []);
+          const todayStr = getTodayDateStr();
+          const todayDt = parseLocalDate(todayStr);
+          const todayWeekday = todayDt ? todayDt.getDay() : -1;
+
+          entry.title = newTitle;
+          entry.type = VALID_TASK_TYPES.includes(typeSelect.value) ? typeSelect.value : entry.type;
+          entry.weekdays = newWeekdays;
+
+          if (
+            entry.lastGeneratedDate === todayStr &&
+            todayWeekday !== -1 &&
+            !prevDaysSet.has(todayWeekday) &&
+            newWeekdays.includes(todayWeekday)
+          ) {
+            entry.lastGeneratedDate = addLocalDays(todayStr, -1);
+          }
+
+          editingScheduleId = null;
+          generateScheduledTasks();
+          saveState();
+          renderSubjectSchedule();
+          showToast('تم تعديل الموعد الأسبوعي', 'success');
+        });
+
+        controls.appendChild(typeSelect);
+        controls.appendChild(saveBtn);
+        controls.appendChild(cancelBtn);
+        editForm.appendChild(titleInput);
+        editForm.appendChild(weekdaysGroup);
+        editForm.appendChild(controls);
+        window.setTimeout(function () { titleInput.focus(); }, 0);
+        return editForm;
+      }
+
+      function renderSubjectSchedule() {
+        const tasks = getSubjectTasks(currentSubjectId);
+        const total = tasks.length;
+        const done = tasks.filter(function (t) { return t.done; }).length;
+        const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        $('subject-header-percent').textContent = percent + '%';
+        $('subject-progress-fill').style.width = percent + '%';
+        $('subject-progressbar').setAttribute('aria-valuenow', String(percent));
+        $('subject-banner-sub').textContent = total === 0
+          ? 'ابدأ سجل دروسك وامتحاناتك'
+          : 'خلصت ' + done + ' من ' + total + ' مهمة';
+        $('subject-congrats').classList.toggle('hidden', !(total > 0 && done === total));
+
+        const scheduleEntries = getSubjectSchedule(currentSubjectId);
+        const cachedFiles = fileCountsCache[currentSubjectId] || 0;
+        updateSubjectTabLabels(total, cachedFiles, scheduleEntries.length);
+        refreshFileCountsCache().then(function () {
+          if (currentView === 'subject' && currentSubjectId) {
+            updateSubjectTabLabels(getSubjectTasks(currentSubjectId).length, fileCountsCache[currentSubjectId] || 0, getSubjectSchedule(currentSubjectId).length);
+          }
+        });
+
+        const listEl = $('schedule-list');
+        listEl.textContent = '';
+
+        if (scheduleEntries.length === 0) {
+          const empty = createEl('div', 'empty-state');
+          const iconWrap = createEl('div', 'empty-state-icon');
+          iconWrap.setAttribute('aria-hidden', 'true');
+          iconWrap.appendChild(createSvgIcon('calendar', 26));
+          empty.appendChild(iconWrap);
+          empty.appendChild(createEl('p', 'empty-state-text', 'مفيش مواعيد ثابتة متسجلة للمادة دي'));
+          empty.appendChild(createEl('p', 'empty-state-sub', 'ضيف مواعيد حصصك أو مراجعاتك الأسبوعية فوق، وهتظهرلك تلقائياً في مهام النهارده في يومها.'));
+          listEl.appendChild(empty);
+          return;
+        }
+
+        scheduleEntries.forEach(function (entry) {
+          const itemEl = createEl('div', 'task-item');
+          if (editingScheduleId === entry.id) {
+            itemEl.appendChild(buildScheduleEditItem(entry));
+            listEl.appendChild(itemEl);
+            return;
+          }
+
+          const bodyEl = createEl('div', 'task-body');
+          bodyEl.appendChild(createEl('p', 'task-title', entry.title));
+
+          const badgesRow = createEl('div', 'task-meta-badges');
+          const typeBadge = createEl('span', 'task-type-badge', TASK_TYPES[entry.type] || 'درس');
+          typeBadge.setAttribute('data-type', entry.type);
+          badgesRow.appendChild(typeBadge);
+          bodyEl.appendChild(badgesRow);
+
+          const daysRow = createEl('div', 'schedule-weekdays-badges');
+          normalizeScheduleWeekdays(entry.weekdays).forEach(function (dayNum) {
+            daysRow.appendChild(createEl('span', 'schedule-weekday-badge', WEEKDAY_LABELS[dayNum] || ''));
+          });
+          bodyEl.appendChild(daysRow);
+
+          const actionsEl = createEl('div', 'task-actions');
+          const editBtn = createEl('button', 'icon-action-btn', 'تعديل');
+          editBtn.type = 'button';
+          editBtn.setAttribute('aria-label', 'تعديل موعد ' + entry.title);
+          editBtn.addEventListener('click', function () {
+            editingScheduleId = entry.id;
+            renderSubjectSchedule();
+          });
+
+          const deleteBtn = createEl('button', 'icon-action-btn delete-btn', 'حذف');
+          deleteBtn.type = 'button';
+          deleteBtn.setAttribute('aria-label', 'حذف موعد ' + entry.title);
+          deleteBtn.addEventListener('click', async function () {
+            const ok = await showConfirmModal(
+              'حذف الموعد الأسبوعي',
+              'متأكد إنك عايز تحذف "' + entry.title + '" من الجدول الأسبوعي؟ المهام اللي اتولدت قبل كده هتفضل موجودة زي ما هي.',
+              'احذف'
+            );
+            if (!ok) return;
+            const list = getSubjectSchedule(currentSubjectId);
+            const idx = list.findIndex(function (s) { return s.id === entry.id; });
+            if (idx !== -1) {
+              list.splice(idx, 1);
+              if (editingScheduleId === entry.id) editingScheduleId = null;
+              saveState();
+              renderSubjectSchedule();
+              showToast('تم حذف الموعد من الجدول');
+            }
+          });
+
+          actionsEl.appendChild(editBtn);
+          actionsEl.appendChild(deleteBtn);
           itemEl.appendChild(bodyEl);
           itemEl.appendChild(actionsEl);
           listEl.appendChild(itemEl);
@@ -6502,7 +7387,7 @@
         });
 
         fileCountsCache[subjectAtStart] = records.length;
-        updateSubjectTabLabels(getSubjectTasks(subjectAtStart).length, records.length);
+        updateSubjectTabLabels(getSubjectTasks(subjectAtStart).length, records.length, getSubjectSchedule(subjectAtStart).length);
 
         const breadcrumbBar = $('folder-breadcrumb-bar');
         const breadcrumbTrail = $('folder-breadcrumb-trail');
@@ -6603,6 +7488,7 @@
           btn.setAttribute('aria-pressed', String(btn.getAttribute('data-elective') === appData.user.elective));
         });
         syncPdfModeRadiosUI(getPdfOpenMode());
+        syncAutoReviewToggleUI();
 
         let taskCount = 0;
         getActiveSubjectIds().forEach(function (subjId) {
@@ -6666,16 +7552,29 @@
             const subj = appData.subjects[subjId];
             const tasks = subj && Array.isArray(subj.tasks) ? subj.tasks : [];
             const folders = subj ? normalizeFoldersList(subj.folders) : [];
+            const schedule = subj ? normalizeScheduleList(subj.schedule) : [];
             validFoldersBySubject[subjId] = new Set(folders.map(function (f) { return f.id; }));
             const exportedSubj = {
               tasks: tasks.map(function (t) {
                 const taskObj = { id: t.id, title: t.title, type: t.type, done: Boolean(t.done), createdAt: t.createdAt };
                 const due = normalizeDateString(t.dueDate);
                 if (due) taskObj.dueDate = due;
+                if (t.reviewsOffered === true) taskObj.reviewsOffered = true;
                 return taskObj;
               }),
               folders: folders.map(function (f) {
                 return { id: f.id, name: f.name, createdAt: f.createdAt };
+              }),
+              schedule: schedule.map(function (s) {
+                return {
+                  id: s.id,
+                  title: s.title,
+                  type: s.type,
+                  weekdays: s.weekdays.slice(),
+                  startDate: s.startDate,
+                  lastGeneratedDate: s.lastGeneratedDate || '',
+                  createdAt: s.createdAt
+                };
               })
             };
             const examDate = subj ? normalizeDateString(subj.examDate) : '';
@@ -6755,14 +7654,16 @@
             const t = subjObj.tasks[j];
             if (!t || typeof t !== 'object' || typeof t.title !== 'string' || !t.title.trim()) return { ok: false, error: 'مهمة بدون عنوان.' };
             if (!VALID_TASK_TYPES.includes(t.type) || typeof t.done !== 'boolean') return { ok: false, error: 'بيانات مهمة غير صالحة.' };
-            cleanedTasks.push({
+            const cleanedTask = {
               id: t.id !== undefined && t.id !== null && String(t.id).trim() !== '' ? String(t.id) : generateId(),
               title: t.title.trim().slice(0, 160),
               type: t.type,
               done: t.done,
               dueDate: normalizeDateString(t.dueDate),
               createdAt: typeof t.createdAt === 'number' || typeof t.createdAt === 'string' ? t.createdAt : Date.now()
-            });
+            };
+            if (t.reviewsOffered === true) cleanedTask.reviewsOffered = true;
+            cleanedTasks.push(cleanedTask);
           }
 
           let cleanedFolders = [];
@@ -6786,8 +7687,28 @@
             }
           }
 
+          let cleanedSchedule = [];
+          if (subjObj.schedule !== undefined) {
+            if (!Array.isArray(subjObj.schedule)) return { ok: false, error: 'بيانات الجدول الأسبوعي غير صالحة.' };
+            const seenSchedIds = new Set();
+            for (let k = 0; k < subjObj.schedule.length; k += 1) {
+              const rawEntry = subjObj.schedule[k];
+              if (!rawEntry || typeof rawEntry !== 'object' || typeof rawEntry.title !== 'string' || !rawEntry.title.trim()) {
+                return { ok: false, error: 'بيانات موعد أسبوعي غير صالحة.' };
+              }
+              if (!VALID_TASK_TYPES.includes(rawEntry.type)) {
+                return { ok: false, error: 'نوع الموعد الأسبوعي غير صالح.' };
+              }
+              const normEntry = normalizeScheduleEntry(rawEntry);
+              if (!normEntry) return { ok: false, error: 'أيام الموعد الأسبوعي غير صالحة.' };
+              if (seenSchedIds.has(normEntry.id)) normEntry.id = generateId();
+              seenSchedIds.add(normEntry.id);
+              cleanedSchedule.push(normEntry);
+            }
+          }
+
           validFoldersBySubject[key] = new Set(cleanedFolders.map(function (f) { return f.id; }));
-          cleanedSubjects[key] = { tasks: cleanedTasks, examDate: normalizeDateString(subjObj.examDate), folders: cleanedFolders };
+          cleanedSubjects[key] = { tasks: cleanedTasks, examDate: normalizeDateString(subjObj.examDate), folders: cleanedFolders, schedule: cleanedSchedule };
         }
 
         let validatedFiles = null;
@@ -6850,6 +7771,10 @@
 
         try {
           appData = result.state;
+          editingTaskId = null;
+          editingScheduleId = null;
+          currentFolderId = null;
+          generateScheduledTasks();
           saveState();
           if (result.files !== null) await replaceAllFilesInDB(result.files);
           await renderSettings();
@@ -6910,6 +7835,7 @@
       $('btn-back-from-settings').addEventListener('click', function () { switchView('home'); renderHome(); });
       $('tab-tasks').addEventListener('click', function () { setSubjectTab('tasks'); });
       $('tab-files').addEventListener('click', function () { setSubjectTab('files'); });
+      $('tab-schedule').addEventListener('click', function () { setSubjectTab('schedule'); });
 
       function initDatePickers() {
         examDatePicker = createDatePicker({
@@ -6917,7 +7843,7 @@
           ariaLabel: 'تاريخ الامتحان',
           onChange: function (val) {
             if (!currentSubjectId) return;
-            if (!appData.subjects[currentSubjectId]) appData.subjects[currentSubjectId] = { tasks: [], examDate: '' };
+            if (!appData.subjects[currentSubjectId]) appData.subjects[currentSubjectId] = { tasks: [], examDate: '', folders: [], schedule: [] };
             appData.subjects[currentSubjectId].examDate = val;
             saveState();
             renderSubjectExamBar();
@@ -6963,6 +7889,69 @@
         renderSubjectTasks();
         showToast('تمت إضافة المهمة ✅', 'success');
       });
+
+      function initScheduleControls() {
+        const weekdaysContainer = $('new-schedule-weekdays');
+        weekdaysContainer.textContent = '';
+        WEEKDAYS_SAT_FIRST.forEach(function (wd) {
+          const btn = createEl('button', 'weekday-choice-btn', wd.label);
+          btn.type = 'button';
+          btn.setAttribute('data-weekday', String(wd.day));
+          btn.setAttribute('aria-pressed', String(selectedAddScheduleWeekdays.has(wd.day)));
+          btn.addEventListener('click', function () {
+            if (selectedAddScheduleWeekdays.has(wd.day)) selectedAddScheduleWeekdays.delete(wd.day);
+            else selectedAddScheduleWeekdays.add(wd.day);
+            btn.setAttribute('aria-pressed', String(selectedAddScheduleWeekdays.has(wd.day)));
+          });
+          weekdaysContainer.appendChild(btn);
+        });
+
+        scheduleTypeChoiceBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedAddScheduleType = btn.getAttribute('data-task-type') || 'lesson';
+            scheduleTypeChoiceBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          });
+        });
+
+        $('add-schedule-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!currentSubjectId) return;
+          const titleInput = $('new-schedule-title');
+          const title = titleInput.value.trim().slice(0, 160);
+          if (!title) {
+            showToast('اكتب عنوان الموعد الأول', 'error');
+            titleInput.focus();
+            return;
+          }
+          const weekdays = normalizeScheduleWeekdays(Array.from(selectedAddScheduleWeekdays));
+          if (weekdays.length === 0) {
+            showToast('اختار يوم واحد على الأقل للتكرار', 'error');
+            const firstDayBtn = weekdaysContainer.querySelector('.weekday-choice-btn');
+            if (firstDayBtn) firstDayBtn.focus();
+            return;
+          }
+
+          const newEntry = {
+            id: generateId(),
+            title: title,
+            type: VALID_TASK_TYPES.includes(selectedAddScheduleType) ? selectedAddScheduleType : 'lesson',
+            weekdays: weekdays,
+            startDate: getTodayDateStr(),
+            lastGeneratedDate: '',
+            createdAt: Date.now()
+          };
+          getSubjectSchedule(currentSubjectId).unshift(newEntry);
+          titleInput.value = '';
+          selectedAddScheduleWeekdays.clear();
+          weekdaysContainer.querySelectorAll('.weekday-choice-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', 'false');
+          });
+          generateScheduledTasks();
+          saveState();
+          renderSubjectSchedule();
+          showToast('تمت إضافة الموعد للجدول الأسبوعي ✅', 'success');
+        });
+      }
 
       $('btn-upload-files').addEventListener('click', function () { $('file-upload-input').click(); });
       $('btn-new-folder').addEventListener('click', function () {
@@ -7060,20 +8049,28 @@
           if ((next !== 'biology' && next !== 'math') || appData.user.elective === next) return;
           const prev = appData.user.elective;
           appData.user.elective = next;
-          if (!appData.subjects[next]) appData.subjects[next] = { tasks: [], examDate: '', folders: [] };
+          if (!appData.subjects[next]) appData.subjects[next] = { tasks: [], examDate: '', folders: [], schedule: [] };
           const prevSubj = appData.subjects[prev];
           if (
             prevSubj &&
             (!Array.isArray(prevSubj.tasks) || prevSubj.tasks.length === 0) &&
             !prevSubj.examDate &&
-            (!Array.isArray(prevSubj.folders) || prevSubj.folders.length === 0)
+            (!Array.isArray(prevSubj.folders) || prevSubj.folders.length === 0) &&
+            (!Array.isArray(prevSubj.schedule) || prevSubj.schedule.length === 0)
           ) {
             delete appData.subjects[prev];
           }
+          generateScheduledTasks();
           saveState();
           renderSettings();
           showToast('تم تغيير الشعبة إلى ' + (next === 'biology' ? 'علمي علوم (الأحياء)' : 'علمي رياضة (الرياضيات)') + ' ✅', 'success');
         });
+      });
+
+      $('btn-toggle-auto-review').addEventListener('click', function () {
+        const next = !isAutoReviewEnabled();
+        setAutoReviewEnabled(next);
+        showToast(next ? 'تم تشغيل المراجعات التلقائية ✅' : 'تم إيقاف المراجعات التلقائية', next ? 'success' : '');
       });
 
       pdfModeRadios.forEach(function (radio) {
@@ -7158,6 +8155,7 @@
       $('confirm-modal-cancel').addEventListener('click', function () { closeConfirmModal(false); });
       $('confirm-modal-ok').addEventListener('click', function () { closeConfirmModal(true); });
       $('confirm-modal').addEventListener('click', function (e) { if (e.target === $('confirm-modal')) closeConfirmModal(false); });
+      $('confirm-modal').addEventListener('keydown', function (e) { trapFocusOnTab(e, $('confirm-modal')); });
 
       $('preview-modal-close').addEventListener('click', closeImagePreview);
       $('preview-modal').addEventListener('click', function (e) { if (e.target === $('preview-modal')) closeImagePreview(); });
@@ -7401,13 +8399,104 @@
         else window.addEventListener('load', register, { once: true });
       }
 
+      function isEditingInProgress() {
+        if (editingTaskId !== null || editingScheduleId !== null || activeDatePicker !== null) return true;
+        if (confirmResolver !== null || folderModalState !== null || folderDeleteResolver !== null || moveModalState !== null) return true;
+        if (pdfChoiceState !== null || pdfViewerState.isOpen) return true;
+        if (!$('confirm-modal').classList.contains('hidden')) return true;
+        if (!$('folder-modal').classList.contains('hidden')) return true;
+        if (!$('folder-delete-modal').classList.contains('hidden')) return true;
+        if (!$('move-modal').classList.contains('hidden')) return true;
+        if (!$('preview-modal').classList.contains('hidden')) return true;
+        if (!$('pdf-choice-modal').classList.contains('hidden')) return true;
+        if (!$('pdf-viewer-modal').classList.contains('hidden')) return true;
+        const activeEl = document.activeElement;
+        if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
+          if (activeEl.closest && (activeEl.closest('#tasks-list') || activeEl.closest('#schedule-list') || activeEl.closest('#settings-name-form'))) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      async function handlePageReturn(evt) {
+        if (evt && evt.type === 'storage') {
+          if (
+            evt.key &&
+            evt.key !== STORAGE_KEY &&
+            evt.key !== AUTO_REVIEW_STORAGE_KEY &&
+            evt.key !== INSTALL_BANNER_DISMISSED_STORAGE_KEY
+          ) {
+            return;
+          }
+        }
+
+        syncAutoReviewToggleUI();
+        updateInstallCardUI();
+
+        if (isEditingInProgress()) return;
+
+        const latestSaved = loadStateFromLocalStorage();
+        if (latestSaved) {
+          appData = latestSaved;
+          if (generateScheduledTasks()) {
+            saveState();
+          }
+          if (currentView === 'welcome') {
+            switchView('home');
+            await renderHome();
+            return;
+          }
+        } else {
+          if (currentView === 'welcome' || !appData || !appData.user || !appData.user.name) return;
+          if (generateScheduledTasks()) {
+            saveState();
+          }
+        }
+
+        if (currentView === 'home') {
+          await renderHome();
+        } else if (currentView === 'subject' && currentSubjectId) {
+          if (!getActiveSubjectIds().includes(currentSubjectId)) {
+            switchView('home');
+            await renderHome();
+            return;
+          }
+          renderSubjectExamBar();
+          if (currentTab === 'tasks') renderSubjectTasks();
+          else if (currentTab === 'files') await renderSubjectFiles();
+          else renderSubjectSchedule();
+        } else if (currentView === 'settings') {
+          await renderSettings();
+        }
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          handlePageReturn({ type: 'visibilitychange' });
+        }
+      });
+      window.addEventListener('focus', function () {
+        handlePageReturn({ type: 'focus' });
+      });
+      window.addEventListener('pageshow', function (e) {
+        if (e && e.persisted) {
+          handlePageReturn({ type: 'pageshow' });
+        }
+      });
+      window.addEventListener('storage', function (e) {
+        handlePageReturn(e);
+      });
+
       async function init() {
         initThemeSystem();
         initStaticIcons();
         initDatePickers();
+        initScheduleControls();
         initInstallPrompt();
         registerServiceWorker();
         syncPdfModeRadiosUI(getPdfOpenMode());
+        syncAutoReviewToggleUI();
 
         localStorageOk = probeLocalStorage();
         await openFilesDB();
@@ -7424,6 +8513,7 @@
         const saved = loadStateFromLocalStorage();
         if (saved) {
           appData = saved;
+          if (generateScheduledTasks()) saveState();
           switchView('home');
           await renderHome();
         } else {
