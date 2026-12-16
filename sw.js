@@ -1,11 +1,25 @@
 /* مذاكرتي — Service Worker
-   - صفحة الموقع: الشبكة أولًا (عشان التحديثات تظهر)، ولو مفيش نت تتفتح من الكاش.
-   - الأيقونات والملفات الثابتة: من الكاش أولًا.
+   - صفحة الموقع وملفات التطبيق (CSS/JS): الشبكة أولًا مع revalidation، ولو مفيش نت تتفتح من الكاش.
+   - الأيقونات وPDF.js والملفات الثابتة التانية: من الكاش أولًا.
    - خط Cairo من Google Fonts: يتخزن بعد أول تحميل.
    - ماله علاقة ببياناتك: المهام في localStorage والملفات في IndexedDB ومش بيلمسهم.
    لو غيّرت الأيقونات أو الملفات الثابتة، غيّر رقم CACHE_VERSION. */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const CACHE = 'mozakarty-' + CACHE_VERSION;
+const APP_SHELL = [
+  './styles.css',
+  './app-01-core.js',
+  './app-02-ui-helpers.js',
+  './app-03-dates.js',
+  './app-04-storage.js',
+  './app-05-dialogs-pdf.js',
+  './app-06-tasks-logic.js',
+  './app-07-screens.js',
+  './app-08-files.js',
+  './app-09-settings-backup.js',
+  './app-10-events-pwa.js',
+  './app-11-init.js'
+];
 const CORE = [
   './',
   './index.html',
@@ -20,15 +34,25 @@ const CORE = [
   './icon-maskable-192.png',
   './icon-maskable-512.png'
 ];
+const NETWORK_FIRST_PATHS = new Set(
+  ['./index.html'].concat(APP_SHELL).map(function (url) {
+    return new URL(url, self.location.href).pathname;
+  })
+);
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE)
       .then(function (cache) {
-        // لو ملف واحد فشل ما نبوّظش التثبيت كله
-        return Promise.all(CORE.map(function (url) {
+        // ملفات التطبيق الأساسية (CSS وJS): all-or-nothing عشان النسخة ماتتكسرش
+        const requiredPromise = cache.addAll(APP_SHELL.map(function (url) {
+          return new Request(url, { cache: 'no-cache' });
+        }));
+        // باقي الملفات والأيقونات: لو ملف فشل التثبيت يكمل عادي
+        const optionalPromise = Promise.all(CORE.map(function (url) {
           return cache.add(url).catch(function () { });
         }));
+        return Promise.all([requiredPromise, optionalPromise]);
       })
       .then(function () { return self.skipWaiting(); })
   );
@@ -51,17 +75,40 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // الصفحة نفسها: الشبكة أولًا ثم الكاش
+  // الصفحة نفسها: الشبكة أولًا (revalidate) ثم الكاش
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then(function (res) {
-          const copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+          }
+          if (res && res.redirected) {
+            return Response.redirect(res.url, 302);
+          }
           return res;
         })
         .catch(function () {
           return caches.match('./index.html').then(function (r) { return r || caches.match('./'); });
+        })
+    );
+    return;
+  }
+
+  // index.html وstyles.css وكل app-*.js: الشبكة أولًا (revalidate) ثم الكاش
+  if (url.origin === self.location.origin && NETWORK_FIRST_PATHS.has(url.pathname)) {
+    event.respondWith(
+      fetch(new Request(req, { cache: 'no-cache' }))
+        .then(function (res) {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          }
+          return res;
+        })
+        .catch(function () {
+          return caches.match(req);
         })
     );
     return;
@@ -83,7 +130,7 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // باقي الملفات من نفس الموقع: الكاش أولًا
+  // باقي الملفات من نفس الموقع (الأيقونات وPDF.js وغيرها): الكاش أولًا
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then(function (cached) {
