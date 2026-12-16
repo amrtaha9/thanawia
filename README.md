@@ -43,7 +43,7 @@ Pick your track, then keep a checklist of **lessons, reviews, exams and homework
 
 | Topic | Details |
 |---|---|
-| What it is | A single-page study tracker: tasks per subject, auto reviews, weekly schedule, progress, exam countdowns, file attachments |
+| What it is | A single-page study tracker: tasks per subject, auto reviews, weekly schedule, progress, exam countdowns and daily study plans, file attachments |
 | Audience | Egyptian Thanaweya Amma students (science track: "علمي علوم" or "علمي رياضة") |
 | Language / direction | Arabic (Egyptian colloquial), `lang="ar"`, `dir="rtl"` |
 | Tech | Plain HTML + CSS + JavaScript in one file (`index.html`). No framework, no build step, no backend |
@@ -62,7 +62,7 @@ All files live in the repository root (flat, no sub-folders). Keep the file name
 
 | File | Size (approx.) | Purpose |
 |---|---|---|
-| `index.html` | ~330 KB | The entire app: markup, styles and scripts (about 8,500 lines) |
+| `index.html` | ~341 KB | The entire app: markup, styles and scripts (about 8,850 lines) |
 | `sw.js` | ~3 KB | Service worker: offline support and caching |
 | `manifest.webmanifest` | <1 KB | PWA manifest: app name, colours, icons, display mode |
 | `pdf.min.js` | ~540 KB | PDF.js 6.5.438 core (legacy build, ES module). Loaded on demand |
@@ -117,7 +117,17 @@ From top to bottom:
 3. **Backup reminder bar** (appears only when due, see [section 8.4](#84-weekly-backup-reminder))
    - Text "عدّى أسبوع من آخر نسخة احتياطية" and a **"تصدير نسخة"** button that jumps to the backup card in Settings (scrolls to it, highlights it and focuses the export button).
 
-4. **Overall progress card**
+4. **Nearest exam banner ("أقرب امتحان")** (appears only when at least one active subject has an exam date today or in the future)
+   - Shows the earliest upcoming exam across the 5 **active** subjects (inactive-track subjects are excluded). If multiple active subjects share the same earliest date, all of them appear in subject-card order.
+   - Header shows **"أقرب امتحان"**, the full Arabic exam date, and the countdown pill (**"الامتحان النهارده"** or **"باقي *N* يوم"**).
+   - Each clickable row (`button`) displays the subject icon, subject name, and a live daily study plan calculated from `lesson` tasks only (reviews, exams and homework are ignored; generated weekly-schedule `lesson` tasks are included):
+     - Exam today (`daysLeft === 0`): *"الامتحان النهارده — بالتوفيق 🍀"* (no daily calculation).
+     - No recorded lessons: *"سجّل دروس المادة عشان نحسب لك الخطة اليومية"*.
+     - All recorded lessons done: *"خلصت كل الدروس المسجلة 🎯 — ركّز على المراجعة"*.
+     - Otherwise (`Math.ceil(lessonsRemaining / daysLeft)` per day): *"محتاج تخلص … في اليوم عشان تلحق"* + *"المتبقي … خلال …"*.
+   - Click (or press Enter/Space on) a row to open that subject page. Calculated on render only; nothing extra is saved.
+
+5. **Overall progress card**
    - A **progress ring** with the overall percentage and the caption "الإنجاز". At 0% the ring shows a tiny start dot instead of staying completely grey.
    - Heading "التقدم العام في الـ 5 مواد".
    - Three counters: **إجمالي المهام** (total tasks), **المخلّص** (done), **المتبقي** (remaining).
@@ -134,19 +144,19 @@ From top to bottom:
 
    - Only the 5 **active** subjects are counted (see [section 3.7](#37-settings-screen)).
 
-5. **"مهام النهارده" (Today's tasks)**
+6. **"مهام النهارده" (Today's tasks)**
    - Lists every task, across all 5 subjects, that is **not done** and whose **due date is today or earlier**.
    - Sorted by due date (oldest first), then by creation time.
-   - Each row has a checkbox (tick it to complete the task directly from Home, with the toast "عاش! خلّصت المهمة ✅" — ticking a lesson also offers automatic reviews when enabled), the task title, a link to its subject, a type badge, and a due badge that says either "متأخرة · *date*" (overdue, shown in warning colour) or "النهارده · *date*".
+   - Each row has a checkbox (tick it to complete the task directly from Home, immediately updating the nearest-exam banner and showing "عاش! خلّصت المهمة ✅" — ticking a lesson also offers automatic reviews when enabled), the task title, a link to its subject, a type badge, and a due badge that says either "متأخرة · *date*" (overdue, shown in warning colour) or "النهارده · *date*".
    - A counter pill shows how many tasks are listed.
    - If nothing is due: "يومك رايق! مفيش مهام متأخرة أو معادها النهارده."
 
-6. **"جدول الأسبوع الحالي" (Current weekly schedule)**
+7. **"جدول الأسبوع الحالي" (Current weekly schedule)**
    - Displays the current **Saturday–Friday** week with the date range in the header and today's row marked **"النهارده"**.
    - Lists the recurring schedule entries for the 5 **active** subjects on their selected weekdays; clicking any chip opens that subject's **الجدول** tab.
    - If no recurring entries exist across active subjects: *"لسه مفيش مواعيد ثابتة — افتح أي مادة وضيف جدولك من تاب "الجدول"."*
 
-7. **"المواد الدراسية (5 مواد)" (Subject cards)** — one card per subject, in a fixed order (Arabic, English, Chemistry, Physics, then Biology or Mathematics). Each card shows:
+8. **"المواد الدراسية (5 مواد)" (Subject cards)** — one card per subject, in a fixed order (Arabic, English, Chemistry, Physics, then Biology or Mathematics). Each card shows:
    - Subject icon in a coloured circle and the subject name.
    - Percentage done and a progress bar in the subject's colour.
    - If the subject has no tasks: a **"+ ضيف أول مهمة"** button that opens the subject and puts the cursor straight into the "add task" box.
@@ -165,7 +175,8 @@ Opened from a subject card. Everything on this page takes on the subject's colou
 2. **Subject banner**: icon, subject name, a sub-line and the progress percentage with a progress bar.
    - Sub-line: "ابدأ سجل دروسك وامتحاناتك" when the subject is empty, otherwise "خلصت *X* من *Y* مهمة".
 3. **Exam date bar** ("تاريخ الامتحان"): pick the date of this subject's exam with the [custom date picker](#5-the-date-picker). Beside it a status appears: "باقي *N* يوم" or "الامتحان النهارده". The same countdown shows on the Home card. A date in the past shows no status.
-4. **Three tabs**: "المهام" (Tasks), "الملفات" (Files) and "الجدول" (Weekly Schedule). Each shows a count in brackets when it is not zero, e.g. "المهام (12)".
+4. **Daily study plan bar**: appears below the exam date bar while the exam date is today or upcoming (using the same states and daily `lesson` pace shown in the Home nearest-exam banner). Hidden when no valid upcoming exam date is set, uses a fixed minimum height so plan text changes do not shift the tabs below, and updates live whenever the exam date changes or lessons are added, edited, deleted, completed or generated from the weekly schedule.
+5. **Three tabs**: "المهام" (Tasks), "الملفات" (Files) and "الجدول" (Weekly Schedule). Each shows a count in brackets when it is not zero, e.g. "المهام (12)".
 
 ### 3.4 Tasks tab
 
@@ -569,8 +580,8 @@ Install prompts appear in two places using the same `beforeinstallprompt` / stan
 
 ## 12. Accessibility and keyboard support
 
-- Semantic structure: `section` per screen, headings, labelled forms, `role="tablist"/"tab"/"tabpanel"` for the subject tabs, `role="checkbox"` task toggles with descriptive labels (e.g. "إتمام *task title*"), `role="switch"` for the auto review toggle, `role="progressbar"` on the progress ring and bars, `role="dialog"` with `aria-modal` on every window, `aria-live` regions for toasts, install banner, page counter and zoom label. More than 60 explicit `aria-label`s.
-- Subject cards, file thumbnails and folder cards are focusable and respond to Enter/Space.
+- Semantic structure: `section` per screen, headings, labelled forms, `role="tablist"/"tab"/"tabpanel"` for the subject tabs, `role="checkbox"` task toggles with descriptive labels (e.g. "إتمام *task title*"), `role="switch"` for the auto review toggle, `role="progressbar"` on the progress ring and bars, `role="dialog"` with `aria-modal` on every window, `aria-live` regions for toasts, install banner, daily exam plan, page counter and zoom label. More than 60 explicit `aria-label`s.
+- Subject cards, nearest-exam rows (native buttons with descriptive `aria-label`s), file thumbnails and folder cards are focusable and respond to Enter/Space.
 - Clear visible **focus outlines** (`:focus-visible`) on interactive elements.
 - Dialogs keep Tab focus inside them and, where applicable, return focus to the control that opened them; **Esc** closes windows in this priority order: date picker → PDF choice → PDF viewer → folder delete → folder create/rename → move → confirmation → image preview.
 - Touch-friendly sizes: main buttons and controls are at least 44 px high.
@@ -669,6 +680,17 @@ Selected user-facing messages (Arabic → meaning):
 | لسه مفيش صور أو ملفات مرفوعة للمادة دي. | No files in the subject |
 | الفولدر ده لسه فاضي. | The folder is empty |
 
+**Nearest exam banner & daily study plan**
+
+| Arabic | Meaning |
+|---|---|
+| أقرب امتحان | Heading of the Home nearest-exam banner |
+| محتاج تخلص … في اليوم عشان تلحق | Daily lesson pace needed before the exam |
+| المتبقي … خلال … | Remaining lessons and calendar days left |
+| الامتحان النهارده — بالتوفيق 🍀 | Exam day message (`daysLeft === 0`, no calculation) |
+| خلصت كل الدروس المسجلة 🎯 — ركّز على المراجعة | All recorded lessons are marked done |
+| سجّل دروس المادة عشان نحسب لك الخطة اليومية | Exam date is set, but no lesson tasks exist yet |
+
 ---
 
 ## 16. Code structure for maintainers
@@ -676,7 +698,7 @@ Selected user-facing messages (Arabic → meaning):
 Everything is in `index.html`, in this order: `<head>` (meta tags, icons, early theme script, font links, all CSS) → `<body>` markup (four screens, then all dialogs) → one script wrapped in an IIFE with `'use strict'`.
 
 **Markup**
-- Screens: `#view-welcome`, `#view-home` (including `#home-install-banner` and `#weekly-schedule-section`), `#view-subject` (three tabs including `#panel-schedule`), `#view-settings` (including `#auto-review-card` and `#install-app-card`).
+- Screens: `#view-welcome`, `#view-home` (including `#home-install-banner`, `#nearest-exam-banner` and `#weekly-schedule-section`), `#view-subject` (including `#subject-exam-plan` and three tabs including `#panel-schedule`), `#view-settings` (including `#auto-review-card` and `#install-app-card`).
 - Dialogs: folder create/rename, folder delete, move files, confirmation, image preview, PDF choice, full-screen PDF viewer (`#pdf-viewer-modal`), plus `#toast-container` and the storage banner.
 
 **Script areas** (function names, in file order)
@@ -684,12 +706,13 @@ Everything is in `index.html`, in this order: `<head>` (meta tags, icons, early 
 - *Theme:* `getSavedThemePreference`, `applyTheme`, `initThemeSystem`.
 - *Helpers:* `generateId`, `showToast`, `showStorageWarning`, `formatBytes`, and the date helpers (`toLocalDateStr`, `parseLocalDate`, `normalizeDateString`, `addLocalDays`, `getDaysDiffFromToday`, `formatFullArabicDate`, …).
 - *Date picker:* `createDatePicker`, `openDatePicker`, `renderDatePickerDialog`, keyboard and positioning helpers.
+- *Exam plan (read-only):* `formatArabicCount`, `getExamPlan`, `getExamPlanTexts` (reads `appData.subjects` directly without calling `ensureSubjectObj` or `saveState`).
 - *Persistence:* `loadStateFromLocalStorage`, `saveState`, `normalizeAppData`, `normalizeTask`, `normalizeScheduleEntry`, `normalizeFolder`; IndexedDB helpers (`openFilesDB`, `getFilesBySubject`, `saveFileToDB`, `deleteFileFromDB`, `updateFilesFolderInDB`, `replaceAllFilesInDB`, …); `requestPersistentStorage`.
 - *Images:* `processImageFile`.
 - *Navigation and dialogs:* `switchView`, `showConfirmModal`, focus-trap helpers, image preview.
 - *PDF:* `isPdfRecord`, `getPdfOpenMode`, `openFileRecord`, `loadPdfJsLibrary`, `openPdfViewer`, `closePdfViewer`, and the page-slot rendering helpers.
 - *Auto reviews & schedule generation:* `isAutoReviewEnabled`, `maybeOfferAutoReviews`, `toggleTaskDone`, `generateScheduledTasks`.
-- *Screens:* `renderHome`, `drawHomeContent`, `renderTodayTasks`, `renderHomeWeeklySchedule`, `openSubjectPage`, `renderSubjectTasks`, `renderSubjectSchedule`, `buildScheduleEditItem`, `renderSubjectFiles`, `buildFilesTabContent`, `renderSettings`, `initScheduleControls`.
+- *Screens:* `renderHome`, `drawHomeContent`, `renderNearestExamBanner`, `renderTodayTasks`, `renderHomeWeeklySchedule`, `openSubjectPage`, `renderSubjectExamBar`, `renderSubjectExamPlan`, `renderSubjectTasks`, `renderSubjectSchedule`, `buildScheduleEditItem`, `renderSubjectFiles`, `buildFilesTabContent`, `renderSettings`, `initScheduleControls`.
 - *Folders and files UI:* folder modal, delete dialog, move dialog, file cards, upload handler (`handleFilesUpload`).
 - *Backup:* `handleExportBackup`, `validateAndParseBackup`, `handleImportBackup`.
 - *PWA & page sync:* `initInstallPrompt`, `updateInstallCardUI`, `updateHomeInstallBannerUI`, `dismissInstallBanner`, `registerServiceWorker`, `isEditingInProgress`, `handlePageReturn`.
