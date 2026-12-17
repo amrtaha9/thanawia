@@ -46,7 +46,7 @@ Pick your track, then keep a checklist of **lessons, reviews, exams and homework
 | What it is | A single-page study tracker: tasks per subject, auto reviews, weekly schedule, progress, exam countdowns and daily study plans, file attachments |
 | Audience | Egyptian Thanaweya Amma students (science track: "علمي علوم" or "علمي رياضة") |
 | Language / direction | Arabic (Egyptian colloquial), `lang="ar"`, `dir="rtl"` |
-| Tech | Plain HTML + CSS + JavaScript in one file (`index.html`). No framework, no build step, no backend |
+| Tech | Plain HTML + CSS + JavaScript (`index.html`, `styles.css`, `app-01-core.js`…`app-11-init.js`). No framework, no build step, no backend |
 | External runtime dependencies | PDF.js (self-hosted, loaded only when a PDF is opened) and the Cairo font from Google Fonts (optional, falls back to system fonts) |
 | Data storage | `localStorage` (tasks, settings) and `IndexedDB` (files) in the user's browser |
 | Offline | Yes, via a service worker, after the first online visit |
@@ -62,8 +62,10 @@ All files live in the repository root (flat, no sub-folders). Keep the file name
 
 | File | Size (approx.) | Purpose |
 |---|---|---|
-| `index.html` | ~341 KB | The entire app: markup, styles and scripts (about 8,850 lines) |
-| `sw.js` | ~3 KB | Service worker: offline support and caching |
+| `index.html` | ~33 KB | App HTML, early inline theme script, `<link>` to `styles.css` and `defer` script tags (583 lines) |
+| `styles.css` | ~81 KB | All app styles and theme variables (2,867 lines) |
+| `app-01-core.js` … `app-11-init.js` | ~228 KB total | 11 classic JS files loaded in order via `defer` |
+| `sw.js` | ~5 KB | Service worker: offline support and caching |
 | `manifest.webmanifest` | <1 KB | PWA manifest: app name, colours, icons, display mode |
 | `pdf.min.js` | ~540 KB | PDF.js 6.5.438 core (legacy build, ES module). Loaded on demand |
 | `pdf.worker.min.js` | ~1.3 MB | PDF.js worker. Loaded on demand |
@@ -530,16 +532,18 @@ Note: because `id` is `./`, the browser resolves the app identity to the site or
 
 ### 10.2 Service worker (`sw.js`)
 
-Cache name: `mozakarty-` + `CACHE_VERSION` (currently **`v2`**). Old `mozakarty-*` caches are deleted when a new version activates.
+Cache name: `mozakarty-` + `CACHE_VERSION` (currently **`v3`**). Old `mozakarty-*` caches are deleted when a new version activates.
 
 | Request | Strategy |
 |---|---|
-| Page navigations (opening the app) | **Network first**, fall back to the cached `index.html` when offline. A fresh copy is stored every time, so updates appear as soon as you are online |
+| Page navigations, `index.html`, `styles.css`, `app-*.js` | **Network first** (using `cache: 'no-cache'` revalidation), store fresh responses, and fall back to the cache when offline so HTML, CSS and JS stay in sync |
 | Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`) | Cached after the first load, refreshed in the background |
 | Other files from the same site (icons, logo, `pdf.min.js`, `pdf.worker.min.js`, …) | **Cache first**, then network (and stored for next time) |
 | Anything else / non-GET | Left alone |
 
-- **Pre-cached at install:** `./`, `index.html`, `manifest.webmanifest`, `logo.png`, `favicon.ico`, `favicon-32.png`, `favicon-16.png`, `apple-touch-icon.png`, and the four app icons. If one of them fails to download, installation still succeeds.
+- **Pre-cached at install:**
+  - *App shell (`APP_SHELL` — all-or-nothing):* `styles.css` and `app-01-core.js`…`app-11-init.js` (with `cache: 'no-cache'`). If any file fails to download, installation fails so a partial update does not replace a working version.
+  - *Static core (`CORE` — best-effort):* `./`, `index.html`, `manifest.webmanifest`, `logo.png`, `favicon.ico`, `favicon-32.png`, `favicon-16.png`, `apple-touch-icon.png`, and the four app icons. If one of them fails to download, installation still succeeds.
 - **PDF.js files are not pre-cached**; they are cached the first time a PDF is opened in the viewer while online.
 - `skipWaiting()` and `clients.claim()` make a new version take control immediately.
 - The service worker **never touches** `localStorage` or `IndexedDB`.
@@ -602,7 +606,7 @@ Install prompts appear in two places using the same `beforeinstallprompt` / stan
 
 ## 14. Limits and constants
 
-Defined at the top of the script in `index.html`:
+Defined at the top of `app-01-core.js`:
 
 | Constant | Value | Meaning |
 |---|---|---|
@@ -695,28 +699,24 @@ Selected user-facing messages (Arabic → meaning):
 
 ## 16. Code structure for maintainers
 
-Everything is in `index.html`, in this order: `<head>` (meta tags, icons, early theme script, font links, all CSS) → `<body>` markup (four screens, then all dialogs) → one script wrapped in an IIFE with `'use strict'`.
+The app is organised across flat root files loaded as classic scripts (no bundler, no ES modules): `index.html` (`<head>` with meta tags, icons, inline early theme script before `<link rel="stylesheet" href="styles.css">`, `<body>` markup for screens and dialogs, then `<script src="app-*.js" defer>` tags in order), `styles.css`, and the 11 `'use strict'` JS files (`app-01-core.js` through `app-11-init.js`).
 
-**Markup**
+**Markup (`index.html`)**
 - Screens: `#view-welcome`, `#view-home` (including `#home-install-banner`, `#nearest-exam-banner` and `#weekly-schedule-section`), `#view-subject` (including `#subject-exam-plan` and three tabs including `#panel-schedule`), `#view-settings` (including `#auto-review-card` and `#install-app-card`).
 - Dialogs: folder create/rename, folder delete, move files, confirmation, image preview, PDF choice, full-screen PDF viewer (`#pdf-viewer-modal`), plus `#toast-container` and the storage banner.
 
-**Script areas** (function names, in file order)
-- *Setup and constants:* subject catalogue, task types, `WEEKDAYS_SAT_FIRST`, `AUTO_REVIEW_OFFSETS`, SVG icon shapes (`createSvgIcon`, `createEl`).
-- *Theme:* `getSavedThemePreference`, `applyTheme`, `initThemeSystem`.
-- *Helpers:* `generateId`, `showToast`, `showStorageWarning`, `formatBytes`, and the date helpers (`toLocalDateStr`, `parseLocalDate`, `normalizeDateString`, `addLocalDays`, `getDaysDiffFromToday`, `formatFullArabicDate`, …).
-- *Date picker:* `createDatePicker`, `openDatePicker`, `renderDatePickerDialog`, keyboard and positioning helpers.
-- *Exam plan (read-only):* `formatArabicCount`, `getExamPlan`, `getExamPlanTexts` (reads `appData.subjects` directly without calling `ensureSubjectObj` or `saveState`).
-- *Persistence:* `loadStateFromLocalStorage`, `saveState`, `normalizeAppData`, `normalizeTask`, `normalizeScheduleEntry`, `normalizeFolder`; IndexedDB helpers (`openFilesDB`, `getFilesBySubject`, `saveFileToDB`, `deleteFileFromDB`, `updateFilesFolderInDB`, `replaceAllFilesInDB`, …); `requestPersistentStorage`.
-- *Images:* `processImageFile`.
-- *Navigation and dialogs:* `switchView`, `showConfirmModal`, focus-trap helpers, image preview.
-- *PDF:* `isPdfRecord`, `getPdfOpenMode`, `openFileRecord`, `loadPdfJsLibrary`, `openPdfViewer`, `closePdfViewer`, and the page-slot rendering helpers.
-- *Auto reviews & schedule generation:* `isAutoReviewEnabled`, `maybeOfferAutoReviews`, `toggleTaskDone`, `generateScheduledTasks`.
-- *Screens:* `renderHome`, `drawHomeContent`, `renderNearestExamBanner`, `renderTodayTasks`, `renderHomeWeeklySchedule`, `openSubjectPage`, `renderSubjectExamBar`, `renderSubjectExamPlan`, `renderSubjectTasks`, `renderSubjectSchedule`, `buildScheduleEditItem`, `renderSubjectFiles`, `buildFilesTabContent`, `renderSettings`, `initScheduleControls`.
-- *Folders and files UI:* folder modal, delete dialog, move dialog, file cards, upload handler (`handleFilesUpload`).
-- *Backup:* `handleExportBackup`, `validateAndParseBackup`, `handleImportBackup`.
-- *PWA & page sync:* `initInstallPrompt`, `updateInstallCardUI`, `updateHomeInstallBannerUI`, `dismissInstallBanner`, `registerServiceWorker`, `isEditingInProgress`, `handlePageReturn`.
-- *Start-up:* `init()`.
+**Script files** (classic scripts loaded in order via `defer`)
+- `app-01-core.js`: constants, subject catalogue, task types, `WEEKDAYS_SAT_FIRST`, `AUTO_REVIEW_OFFSETS`, `SVG_SHAPES`, `createSvgIcon`, state variables, `$`/`views`, `createEl`.
+- `app-02-ui-helpers.js`: theme helpers (`getSavedThemePreference`, `applyTheme`, `initThemeSystem`), `initStaticIcons`, `updateSubjectTabLabels`, `generateId`, URL revocation, `showToast`, `showStorageWarning`, `formatBytes`.
+- `app-03-dates.js`: date formatting/math (`toLocalDateStr`, `parseLocalDate`, `normalizeDateString`, `addLocalDays`, `getDaysDiffFromToday`, `formatFullArabicDate`, …) and the custom date picker (`createDatePicker`, `openDatePicker`, `renderDatePickerDialog`).
+- `app-04-storage.js`: backup timestamps & `requestPersistentStorage`, `getActiveSubjectIds`, `ensureEmptyState`, read-only exam-plan & count helpers (`formatArabicCount`, `getExamPlan`, `getExamPlanTexts`), `localStorage` & `normalize*`, IndexedDB helpers (`openFilesDB`, `getFilesBySubject`, `saveFileToDB`, `deleteFileFromDB`, `updateFilesFolderInDB`, `replaceAllFilesInDB`, …), and `processImageFile`.
+- `app-05-dialogs-pdf.js`: focus-trap helpers, `switchView`, `showConfirmModal`, image preview (`openImagePreview`), PDF open mode (`isPdfRecord`, `getPdfOpenMode`, `openFileRecord`), PDF.js loader & viewer (`loadPdfJsLibrary`, `openPdfViewer`, `closePdfViewer`).
+- `app-06-tasks-logic.js`: `isAutoReviewEnabled`, `maybeOfferAutoReviews`, `toggleTaskDone`, `generateScheduledTasks`.
+- `app-07-screens.js`: Home (`renderHome`, `drawHomeContent`, `renderNearestExamBanner`, `renderTodayTasks`, `renderHomeWeeklySchedule`) and Subject tasks/schedule (`openSubjectPage`, `renderSubjectExamBar`, `renderSubjectExamPlan`, `renderSubjectTasks`, `renderSubjectSchedule`, `buildScheduleEditItem`).
+- `app-08-files.js`: Files tab & folders UI (`getFileIcon`, `openFolderModal`, `showFolderDeleteDialog`, `openMoveFilesModal`, `buildFileCardsGrid`, `buildFilesTabContent`, `renderSubjectFiles`, `handleFilesUpload`).
+- `app-09-settings-backup.js`: `renderSettings`, Base64 helpers, `handleExportBackup`, `validateAndParseBackup`, `handleImportBackup`.
+- `app-10-events-pwa.js`: event listeners, `initDatePickers`, `initScheduleControls`, install banner/card (`initInstallPrompt`, `updateInstallCardUI`, `updateHomeInstallBannerUI`, `dismissInstallBanner`), `registerServiceWorker`, `isEditingInProgress`, `handlePageReturn`.
+- `app-11-init.js`: `init()` startup and invocation.
 
 **Design rules the code follows**
 - Rendering is done with DOM APIs, never HTML strings.
@@ -732,13 +732,13 @@ Everything is in `index.html`, in this order: `<head>` (meta tags, icons, early 
 The site is published from this repository with GitHub Pages at `https://amrtaha9.github.io/thanawia/`.
 
 **To update the site**
-1. In GitHub: **Add file → Upload files** (or edit a file directly), drop the changed files into the repository **root** and commit to the publishing branch.
+1. In GitHub: **Add file → Upload files** (or edit a file directly), drop the changed files into the repository **root** (including `index.html`, `styles.css`, all `app-*.js`, and `sw.js` together whenever the app shell changes) and commit to the publishing branch.
 2. Wait a minute or two for the Pages deployment to finish (see the **Actions** tab). GitHub's CDN may cache files for a few minutes.
-3. Open the site. Because pages load network-first, users receive the new version when they next open the app while online (sometimes after a second open).
+3. Open the site. Because the app shell (`index.html`, `styles.css`, `app-*.js`) loads network-first, users receive the new version when they next open the app while online (sometimes after a second open).
 
 **Rules to keep it working**
-- Keep file names and the flat structure (no `icons/` folder; the manifest and service worker expect root-level files).
-- If you change `sw.js`, icons, `logo.png`, the manifest, or the PDF.js files, **increase `CACHE_VERSION`** in `sw.js` (for example `v2` → `v3`) so users' cached copies are replaced.
+- Keep file names and the flat structure (no `icons/`, `css/`, or `js/` folder; the HTML, manifest and service worker expect root-level files).
+- If you change `sw.js`, icons, `logo.png`, the manifest, or the PDF.js files, **increase `CACHE_VERSION`** in `sw.js` (for example `v3` → `v4`) so users' cached copies are replaced, and keep `APP_SHELL` / `CORE` in `sw.js` in sync if root files are added or renamed.
 - Never change the storage identifiers listed in [section 14](#14-limits-and-constants).
 - Do not rename the repository without reviewing the manifest and service worker paths and the install: a different URL means a different origin and **empty data** for users.
 - Test locally with a tiny web server (the service worker does not run from `file://`):
@@ -755,13 +755,13 @@ Update the Welcome title/header text in `index.html`, the `<title>`, the `apple-
 Replace `logo.png`, the favicons, `apple-touch-icon.png` and the four `icon-*.png` files with the same names and sizes (maskable icons need extra padding so the artwork stays inside the central "safe zone"), then bump `CACHE_VERSION`.
 
 **Change limits** (file size, image width, folder name length, backup reminder delay)
-Edit the matching constant near the top of the script (see [section 14](#14-limits-and-constants)). Keep the user-visible texts that mention the limit (for example "10 ميجابايت") in sync.
+Edit the matching constant near the top of `app-01-core.js` (see [section 14](#14-limits-and-constants)). Keep the user-visible texts that mention the limit (for example "10 ميجابايت") in sync.
 
 **Update PDF.js**
 Download a new `pdfjs-dist` release (the `legacy/build` files `pdf.min.mjs` and `pdf.worker.min.mjs`), save them as `pdf.min.js` and `pdf.worker.min.js`, replace the licence file if it changed, bump `CACHE_VERSION`, and test opening, zooming and password-protected PDFs. Note: in current PDF.js versions use `loadingTask.destroy()` (the document object has no `destroy()`), and render with `page.render({ canvas, viewport })`.
 
 **Add another subject**
-Add it to the subject catalogue and ID lists, give it an icon in the SVG shapes table, add light and dark colour variables (`[data-subject="…"]`), and decide whether it is always shown or tied to a track. Also extend backup validation accordingly.
+Add it to the subject catalogue and ID lists (`app-01-core.js`), give it an icon in `SVG_SHAPES`, add light and dark colour variables (`[data-subject="…"]`) in `styles.css`, and decide whether it is always shown or tied to a track. Also extend backup validation (`app-09-settings-backup.js`) accordingly.
 
 ---
 
