@@ -19,6 +19,7 @@ android {
     sourceSets {
         main {
             assets.srcDirs += ["src/main/assets"]
+            res.srcDirs += ["build/generated/res/launcher"]
         }
     }
 }
@@ -46,6 +47,22 @@ tasks.register("copyWebApp", Sync) {
     into layout.projectDirectory.dir("src/main/assets/www")
 }
 
+tasks.register("generateLauncherIcons", Copy) {
+    from(webRoot) {
+        include "icon-512.png"
+        rename { "ic_launcher.png" }
+    }
+    into layout.buildDirectory.dir("generated/res/launcher/mipmap-xxxhdpi")
+
+    doLast {
+        copy {
+            from(webRoot.file("icon-maskable-512.png"))
+            into layout.buildDirectory.dir("generated/res/launcher/drawable-nodpi")
+            rename { "ic_launcher_foreground.png" }
+        }
+    }
+}
+
 tasks.named("preBuild").configure {
-    dependsOn("copyWebApp")
+    dependsOn("copyWebApp", "generateLauncherIcons")
 }
