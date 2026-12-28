@@ -1,0 +1,51 @@
+plugins {
+    id "com.android.application"
+}
+
+def webRoot = rootProject.projectDir.parentFile
+
+android {
+    namespace "com.mozakarty.app"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.mozakarty.app"
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName "0.1.0"
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += ["src/main/assets"]
+        }
+    }
+}
+
+configurations.configureEach {
+    resolutionStrategy.cacheChangingModulesFor 0, "seconds"
+}
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+}
+
+tasks.register("copyWebApp", Sync) {
+    from(webRoot) {
+        include "index.html"
+        include "styles.css"
+        include "app-*.js"
+        include "manifest.webmanifest"
+        include "sw.js"
+        include "pdf.min.js"
+        include "pdf.worker.min.js"
+        include "*.png"
+        include "*.ico"
+    }
+    into layout.projectDirectory.dir("src/main/assets/www")
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyWebApp")
+}
