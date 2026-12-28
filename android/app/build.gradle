@@ -48,17 +48,15 @@ tasks.register("copyWebApp", Sync) {
 }
 
 tasks.register("generateLauncherIcons", Copy) {
-    from(webRoot) {
-        include "icon-512.png"
-        rename { "ic_launcher.png" }
-    }
+    from(new File(webRoot, "icon-512.png"))
     into layout.buildDirectory.dir("generated/res/launcher/mipmap-xxxhdpi")
+    rename { "ic_launcher.png" }
 
     doLast {
         copy {
-            from(webRoot.file("icon-maskable-512.png"))
-            into layout.buildDirectory.dir("generated/res/launcher/drawable-nodpi")
-            rename { "ic_launcher_foreground.png" }
+            from(new File(webRoot, "icon-maskable-512.png"))
+            into layout.buildDirectory.dir("generated/res/launcher/mipmap-xxxhdpi")
+            rename { "ic_launcher_round.png" }
         }
     }
 }
